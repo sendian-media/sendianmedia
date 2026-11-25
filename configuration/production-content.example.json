@@ -1,0 +1,17 @@
+{
+  "note": "Illustrative schema only; do not treat this as a published case. Production requires review of real project data, approved imagery, real contact details, and the actual privacy notice.",
+  "project": {
+    "id": "approved-project-slug",
+    "en": "Verified client name",
+    "ar": "الاسم المعتمد",
+    "status": "published",
+    "approved": true,
+    "scope": ["branding"],
+    "challenge": {"en": "", "ar": ""},
+    "strategy": {"en": "", "ar": ""},
+    "deliverables": [],
+    "verifiedOutcomes": [],
+    "assets": [],
+    "sourceApprovalReference": ""
+  }
+}

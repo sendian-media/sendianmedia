@@ -1,0 +1,1 @@
+{"name":"sendian-media-preview","compatibility_date":"2026-11-25","assets":{"directory":"./dist","not_found_handling":"404-page","html_handling":"force-trailing-slash"},"workers_dev":false,"preview_urls":false}

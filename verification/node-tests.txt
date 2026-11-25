@@ -1,0 +1,68 @@
+
+> sendian-media-website@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: 19 unique candidates, 11 unique service records and all service references valid
+ok 1 - 19 unique candidates, 11 unique service records and all service references valid
+  ---
+  duration_ms: 1.516235
+  type: 'test'
+  ...
+# Subtest: 78 unique localized routes and reciprocal translations
+ok 2 - 78 unique localized routes and reciprocal translations
+  ---
+  duration_ms: 1.128253
+  type: 'test'
+  ...
+# Subtest: HTML escapes markup and attributes
+ok 3 - HTML escapes markup and attributes
+  ---
+  duration_ms: 0.123904
+  type: 'test'
+  ...
+# Subtest: private preview metadata, canonical and one H1 across every page
+ok 4 - private preview metadata, canonical and one H1 across every page
+  ---
+  duration_ms: 9.953573
+  type: 'test'
+  ...
+# Subtest: all generated internal routes and referenced assets resolve
+ok 5 - all generated internal routes and referenced assets resolve
+  ---
+  duration_ms: 28.694007
+  type: 'test'
+  ...
+# Subtest: preview is not indexable and does not include private research
+ok 6 - preview is not indexable and does not include private research
+  ---
+  duration_ms: 0.482342
+  type: 'test'
+  ...
+# Subtest: production build fails safely and does not destroy existing preview
+ok 7 - production build fails safely and does not destroy existing preview
+  ---
+  duration_ms: 44.414416
+  type: 'test'
+  ...
+# Subtest: preview forms are explicitly non-submitting and no external scripts in HTML
+ok 8 - preview forms are explicitly non-submitting and no external scripts in HTML
+  ---
+  duration_ms: 0.431549
+  type: 'test'
+  ...
+# Subtest: every candidate is visibly marked as a placeholder
+ok 9 - every candidate is visibly marked as a placeholder
+  ---
+  duration_ms: 2.015315
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 167.266769

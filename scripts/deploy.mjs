@@ -1,0 +1,2 @@
+if(process.env.AUTHORIZED_DEPLOY!=='yes'||process.env.ACCESS_VERIFIED!=='yes')throw new Error('Deployment blocked. Explicit authorization and verified Cloudflare Access protection required. See configuration/SETUP.md.');
+const {spawnSync}=await import('node:child_process');const r=spawnSync(process.platform==='win32'?'npx.cmd':'npx',['--no-install','wrangler','deploy'],{stdio:'inherit',shell:process.platform==='win32'});process.exit(r.status??1);

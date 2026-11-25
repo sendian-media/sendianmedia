@@ -1,0 +1,90 @@
+[
+  {
+    "test": "English homepage one H1",
+    "pass": true
+  },
+  {
+    "test": "Touchpoint selection changes visible panel",
+    "pass": true
+  },
+  {
+    "test": "en 320px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 320px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "en 390px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 390px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "en 768px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 768px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "en 1024px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 1024px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "en 1440px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 1440px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "Mobile navigation opens",
+    "pass": true
+  },
+  {
+    "test": "Escape closes mobile navigation",
+    "pass": true
+  },
+  {
+    "test": "Arabic direction",
+    "pass": true
+  },
+  {
+    "test": "19 portfolio projects",
+    "pass": true
+  },
+  {
+    "test": "Industry filter applies",
+    "pass": true
+  },
+  {
+    "test": "Reset restores all cards",
+    "pass": true
+  },
+  {
+    "test": "Demo form confirms no submission",
+    "pass": true
+  },
+  {
+    "test": "No-JS channels all readable",
+    "pass": true
+  },
+  {
+    "test": "No-JS navigation available",
+    "pass": true
+  },
+  {
+    "test": "No browser JS errors",
+    "pass": true
+  }
+]

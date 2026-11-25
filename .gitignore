@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist.next/
+dist-astro/
+.wrangler/
+studio/dist/
+studio/.sanity/
+project-documentation/
