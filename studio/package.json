@@ -1,1 +1,31 @@
-{"name":"sendian-media-studio","private":true,"type":"module","scripts":{"dev":"sanity dev","build":"sanity build","deploy":"sanity deploy"},"dependencies":{"sanity":"^4.0.0","react":"^19.0.0","react-dom":"^19.0.0","styled-components":"^6.1.0"}}
+{
+  "name": "sendian-media-studio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12",
+    "npm": ">=10.9"
+  },
+  "packageManager": "npm@10.9.9",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "check": "tsc --noEmit",
+    "lint": "eslint .",
+    "deploy": "sanity deploy"
+  },
+  "dependencies": {
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.25.0",
+    "styled-components": "^6.1.15"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "eslint": "^10.15.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

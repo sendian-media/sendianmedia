@@ -1,6 +1,0 @@
----
-import {prepare,layout,rootHtml} from '../lib/build.mjs';
-export async function getStaticPaths(){const {c,routes}=await prepare();return [{params:{path:undefined},props:{html:rootHtml}},...routes.map(r=>({params:{path:r.l+(r.path?'/'+r.path:'')},props:{html:layout(r,c,routes)}}))];}
-const {html}=Astro.props;
----
-<Fragment set:html={html} />

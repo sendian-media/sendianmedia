@@ -1,0 +1,21 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { processSteps } from '../../content/process.ts';
+import { tr } from '../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div class="process-grid">
+  {processSteps.map((step, index) => (
+    <div>
+      <span class="number">0{index + 1}</span>
+      <h3>{tr(locale, step.en, step.ar)}</h3>
+      <p>{tr(locale, step.descriptionEn, step.descriptionAr)}</p>
+    </div>
+  ))}
+</div>

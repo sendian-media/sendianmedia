@@ -1,10 +1,10 @@
 [
   {
-    "test": "English homepage one H1",
+    "test": "English homepage has one H1",
     "pass": true
   },
   {
-    "test": "Touchpoint selection changes visible panel",
+    "test": "Omnichannel explorer switches active panel",
     "pass": true
   },
   {
@@ -56,11 +56,15 @@
     "pass": true
   },
   {
-    "test": "Arabic direction",
+    "test": "Arabic HTML dir=rtl",
     "pass": true
   },
   {
-    "test": "19 portfolio projects",
+    "test": "Service detail page navigates cleanly",
+    "pass": true
+  },
+  {
+    "test": "19 portfolio projects displayed",
     "pass": true
   },
   {
@@ -68,7 +72,19 @@
     "pass": true
   },
   {
-    "test": "Reset restores all cards",
+    "test": "Combined filter shows empty state when 0 match",
+    "pass": true
+  },
+  {
+    "test": "Reset restores all 19 cards",
+    "pass": true
+  },
+  {
+    "test": "Case study page has demo badge in preview",
+    "pass": true
+  },
+  {
+    "test": "Insights article renders",
     "pass": true
   },
   {
@@ -76,15 +92,39 @@
     "pass": true
   },
   {
-    "test": "No-JS channels all readable",
+    "test": "Reduced motion disables smooth scroll",
     "pass": true
   },
   {
-    "test": "No-JS navigation available",
+    "test": "axe-core 0 critical/serious on /en/",
     "pass": true
   },
   {
-    "test": "No browser JS errors",
+    "test": "axe-core 0 critical/serious on /ar/",
+    "pass": true
+  },
+  {
+    "test": "axe-core 0 critical/serious on /en/work/",
+    "pass": true
+  },
+  {
+    "test": "axe-core 0 critical/serious on /en/contact/",
+    "pass": true
+  },
+  {
+    "test": "No-JS all 6 channel panels readable",
+    "pass": true
+  },
+  {
+    "test": "No-JS navigation visible",
+    "pass": true
+  },
+  {
+    "test": "Zero browser JS errors",
+    "pass": true
+  },
+  {
+    "test": "Zero failed local network requests",
     "pass": true
   }
 ]

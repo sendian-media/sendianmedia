@@ -1,0 +1,44 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { Locale } from '../../../schemas/content.ts';
+import { LOCALES, tr } from '../../../lib/localization/index.ts';
+import { getSiteRuntime } from '../../../lib/site-runtime.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectCard from '../../../components/portfolio/ProjectCard.astro';
+import WorkFilters from '../../../components/portfolio/WorkFilters.astro';
+import ContactCta from '../../../components/shared/ContactCta.astro';
+import PageHeader from '../../../components/shared/PageHeader.astro';
+
+export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
+
+const locale = Astro.params.locale as Locale;
+const { config, projects, routes } = await getSiteRuntime();
+---
+
+<BaseLayout
+  locale={locale}
+  path="work"
+  title={tr(locale, 'Our work & case studies', 'أعمالنا ودراسات الحالة')}
+  description={tr(locale, 'Explore the Sendian Media portfolio.', 'استكشف أعمال سنديان ميديا.')}
+  config={config}
+  routes={routes}
+>
+  <PageHeader
+    eyebrow={`01 / ${tr(locale, 'PORTFOLIO', 'الأعمال')}`}
+    title={tr(locale, 'Work that connects.', 'أعمال تربط الأفكار.')}
+    description={tr(
+      locale,
+      'Explore projects by brand, discipline and industry.',
+      'استكشف المشاريع حسب العلامة والتخصص والقطاع.',
+    )}
+  />
+  <section class="wrap section compact">
+    <WorkFilters locale={locale} projects={projects} />
+    <div class="work-grid" data-work>
+      {projects.map((project) => (
+        <ProjectCard locale={locale} project={project} />
+      ))}
+    </div>
+  </section>
+  <ContactCta locale={locale} />
+</BaseLayout>

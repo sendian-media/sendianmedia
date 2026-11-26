@@ -1,0 +1,55 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { ArticleRecord, Locale } from '../../../schemas/content.ts';
+import { LOCALES, tr } from '../../../lib/localization/index.ts';
+import { getSiteRuntime } from '../../../lib/site-runtime.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PortableText from '../../../components/insights/PortableText.astro';
+import ContactCta from '../../../components/shared/ContactCta.astro';
+import PageHeader from '../../../components/shared/PageHeader.astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const { config, articles } = await getSiteRuntime();
+  return LOCALES.flatMap((locale) =>
+    articles
+      .filter((a) => a.locale === locale && (config.mode !== 'production' || a.sourceTier === 'production'))
+      .map((article) => ({
+        params: { locale, slug: article.slug },
+        props: { article },
+      })),
+  );
+};
+
+interface Props {
+  article: ArticleRecord;
+}
+
+const locale = Astro.params.locale as Locale;
+const { article } = Astro.props;
+const { config, routes } = await getSiteRuntime();
+const isDemo = article.sourceTier !== 'production';
+---
+
+<BaseLayout
+  locale={locale}
+  path={`insights/${article.slug}`}
+  title={article.seo?.title || article.title}
+  description={article.seo?.description || article.excerpt}
+  config={config}
+  routes={routes}
+  isArticle={true}
+  translationId={article.id}
+>
+  <PageHeader
+    eyebrow={`${tr(locale, 'INSIGHT', 'مقال')} / ${article.date.slice(0, 10)}`}
+    title={article.title}
+    description={article.excerpt}
+  />
+  <article class="wrap prose">
+    <p class="eyebrow">
+      {article.author} {isDemo ? ` / ${tr(locale, 'SAMPLE ARTICLE', 'مقال تجريبي')}` : ''}
+    </p>
+    <PortableText blocks={article.body} />
+  </article>
+  <ContactCta locale={locale} />
+</BaseLayout>

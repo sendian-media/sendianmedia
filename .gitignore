@@ -2,9 +2,13 @@ node_modules/
 .env
 .env.*
 !.env.example
+dist/
 dist.next/
 dist-astro/
+artifacts/
+.astro/
 .wrangler/
 studio/dist/
 studio/.sanity/
+studio/node_modules/
 project-documentation/

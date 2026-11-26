@@ -1,0 +1,110 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { Locale, ServiceRecord } from '../../../schemas/content.ts';
+import { services } from '../../../content/services.ts';
+import { LOCALES, localePath, tr } from '../../../lib/localization/index.ts';
+import { getSiteRuntime } from '../../../lib/site-runtime.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectCard from '../../../components/portfolio/ProjectCard.astro';
+import ActionLink from '../../../components/shared/ActionLink.astro';
+import ContactCta from '../../../components/shared/ContactCta.astro';
+import PageHeader from '../../../components/shared/PageHeader.astro';
+import SectionHeading from '../../../components/shared/SectionHeading.astro';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  LOCALES.flatMap((locale) =>
+    services.map((service) => ({
+      params: { locale, slug: service.id },
+      props: { service },
+    })),
+  );
+
+interface Props {
+  service: ServiceRecord;
+}
+
+const locale = Astro.params.locale as Locale;
+const { service } = Astro.props;
+const { config, projects, routes } = await getSiteRuntime();
+
+const serviceName = locale === 'ar' ? service.ar : service.en;
+const serviceDesc = locale === 'ar' ? service.descriptionAr : service.descriptionEn;
+const outcomes = locale === 'ar' ? service.outcomesAr : service.outcomesEn;
+const relatedProjects = projects.filter((p) => p.serviceIds.includes(service.id)).slice(0, 2);
+---
+
+<BaseLayout
+  locale={locale}
+  path={`services/${service.id}`}
+  title={`${serviceName} ${tr(locale, 'in Qatar', 'في قطر')}`}
+  description={serviceDesc}
+  config={config}
+  routes={routes}
+>
+  <PageHeader
+    eyebrow={`02 / ${tr(locale, 'CAPABILITIES · QATAR', 'القدرات · قطر')}`}
+    title={serviceName}
+    description={serviceDesc}
+  />
+  <section class="wrap section compact">
+    <div class="wide-media">
+      <img
+        src={`/assets/${service.imageId}.svg`}
+        width="1200"
+        height="800"
+        alt={tr(locale, 'Illustration of service deliverables', 'تصور لمخرجات الخدمة')}
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <div class="editorial">
+      <div>
+        <p class="eyebrow">01 / {tr(locale, 'OUR SCOPE', 'نطاق خدماتنا')}</p>
+        <h2>{tr(locale, 'What we can build together.', 'ما يمكننا بناؤه معاً.')}</h2>
+      </div>
+      <div class="scope-list">
+        {outcomes.map((item, index) => (
+          <div>
+            <span class="number">0{index + 1}</span>
+            <h3>{item}</h3>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="editorial">
+      <div>
+        <p class="eyebrow">02 / {tr(locale, 'CONNECTED VALUE', 'القيمة المتكاملة')}</p>
+        <h2>{tr(locale, 'Part of a bigger picture.', 'جزء من صورة أكبر.')}</h2>
+      </div>
+      <p>
+        {tr(
+          locale,
+          'We plan each deliverable around the customer journey. We agree the scope, channels, handoffs and success measures before execution.',
+          'نخطط لكل مخرج وفق رحلة العميل، ونتفق على النطاق والقنوات ونقاط الربط ومؤشرات النجاح قبل التنفيذ.',
+        )}
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionHeading
+      locale={locale}
+      eyebrow={`03 / ${tr(locale, 'RELATED WORK', 'أعمال ذات صلة')}`}
+      titleEn="Relevant projects."
+      titleAr="مشاريع ذات صلة."
+    />
+    <div class="work-grid">
+      {relatedProjects.length > 0 ? (
+        relatedProjects.map((project) => <ProjectCard locale={locale} project={project} />)
+      ) : (
+        <p>{tr(locale, 'Related projects will be added when approved.', 'ستضاف المشاريع بعد اعتمادها.')}</p>
+      )}
+    </div>
+    <ActionLink
+      href={localePath(locale, 'services')}
+      label={tr(locale, 'Explore all capabilities', 'استكشف كل القدرات')}
+      className="text-link"
+    />
+  </section>
+  <ContactCta locale={locale} />
+</BaseLayout>

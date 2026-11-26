@@ -1,0 +1,32 @@
+---
+import type { AppConfig } from '../../schemas/config.ts';
+import type { Locale } from '../../schemas/content.ts';
+import { tr } from '../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+  config: AppConfig;
+}
+
+const { locale, config } = Astro.props;
+const showBanner =
+  config.mode === 'production' && config.analytics.ga4Enabled && Boolean(config.analytics.ga4MeasurementId);
+---
+
+{showBanner && (
+  <aside class="consent" data-consent hidden>
+    <p>
+      {tr(
+        locale,
+        'Allow optional analytics to help improve this website?',
+        'هل تسمح بالتحليلات الاختيارية لتحسين الموقع؟',
+      )}
+    </p>
+    <button type="button" data-consent-choice="yes">
+      {tr(locale, 'Allow', 'سماح')}
+    </button>
+    <button type="button" data-consent-choice="no">
+      {tr(locale, 'Decline', 'رفض')}
+    </button>
+  </aside>
+)}

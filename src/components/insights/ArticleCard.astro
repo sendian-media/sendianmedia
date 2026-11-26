@@ -1,0 +1,27 @@
+---
+import type { ArticleRecord, Locale } from '../../schemas/content.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import { sanitizeExternalUrl } from '../../lib/integrations/sanity.ts';
+
+export interface Props {
+  locale: Locale;
+  article: ArticleRecord;
+}
+
+const { locale, article } = Astro.props;
+const safeHero = article.heroUrl ? sanitizeExternalUrl(article.heroUrl) : '';
+const imgSrc = safeHero || `/assets/${article.imageId ?? 'website'}.svg`;
+const imgAlt = safeHero ? (article.heroAlt ?? '') : '';
+const isDemo = article.sourceTier !== 'production';
+---
+
+<article class="article-card">
+  <a href={localePath(locale, `insights/${article.slug}`)}>
+    <img src={imgSrc} alt={imgAlt} width="1200" height="800" loading="lazy" decoding="async" />
+    <p class="eyebrow">
+      {article.date.slice(0, 10)} {isDemo ? ` / ${tr(locale, 'SAMPLE', 'نموذج')}` : ''}
+    </p>
+    <h3>{article.title}</h3>
+    <p>{article.excerpt}</p>
+  </a>
+</article>

@@ -1,0 +1,24 @@
+---
+import type { Locale, ServiceRecord } from '../../schemas/content.ts';
+import { localePath } from '../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+  service: ServiceRecord;
+  index: number;
+}
+
+const { locale, service, index } = Astro.props;
+const num = String(index + 1).padStart(2, '0');
+---
+
+<a class="service-row" href={localePath(locale, `services/${service.id}`)}>
+  <span class="number">{num}</span>
+  <div>
+    <h3>{locale === 'ar' ? service.ar : service.en}</h3>
+    <p>{locale === 'ar' ? service.descriptionAr : service.descriptionEn}</p>
+  </div>
+  <span class="arrow-circle" aria-hidden="true">
+    ↗
+  </span>
+</a>

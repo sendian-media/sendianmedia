@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { Locale } from '../../../schemas/content.ts';
+import { LOCALES, tr } from '../../../lib/localization/index.ts';
+import { getSiteRuntime } from '../../../lib/site-runtime.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleCard from '../../../components/insights/ArticleCard.astro';
+import PageHeader from '../../../components/shared/PageHeader.astro';
+
+export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
+
+const locale = Astro.params.locale as Locale;
+const { config, articles, routes } = await getSiteRuntime();
+const localArticles = articles.filter(
+  (article) => article.locale === locale && (config.mode !== 'production' || article.sourceTier === 'production'),
+);
+---
+
+<BaseLayout
+  locale={locale}
+  path="insights"
+  title={tr(locale, 'Insights', 'رؤى')}
+  description={tr(locale, 'Ideas for better connected marketing.', 'أفكار لتسويق أكثر ترابطاً.')}
+  config={config}
+  routes={routes}
+  noindex={localArticles.length === 0}
+>
+  <PageHeader
+    eyebrow={`06 / ${tr(locale, 'INSIGHTS', 'رؤى')}`}
+    title={tr(locale, 'Ideas worth sharing.', 'أفكار تستحق المشاركة.')}
+    description={tr(
+      locale,
+      'Perspectives on brands, digital experiences and business growth.',
+      'وجهات نظر حول العلامات والتجارب الرقمية ونمو الأعمال.',
+    )}
+  />
+  <section class="wrap section compact">
+    <div class="work-grid">
+      {localArticles.length > 0 ? (
+        localArticles.map((article) => <ArticleCard locale={locale} article={article} />)
+      ) : (
+        <p>{tr(locale, 'New articles will appear here.', 'ستظهر المقالات الجديدة هنا.')}</p>
+      )}
+    </div>
+  </section>
+</BaseLayout>

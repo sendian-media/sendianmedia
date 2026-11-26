@@ -1,0 +1,55 @@
+---
+import type { Locale, ResolvedProject } from '../../schemas/content.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import ActionLink from '../shared/ActionLink.astro';
+import DemoBadge from '../shared/DemoBadge.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+export interface Props {
+  locale: Locale;
+  project: ResolvedProject;
+}
+
+const { locale, project } = Astro.props;
+const title = locale === 'ar' ? project.client.name.ar : project.client.name.en;
+const description = project.isDemo
+  ? tr(
+      locale,
+      'A concept for connecting corporate identity, digital experiences and communications. Actual scope and outcomes will be verified before publication.',
+      'تصور يربط الهوية المؤسسية بالتجارب الرقمية والاتصال. سيتم التحقق من نطاق العمل والنتائج قبل النشر.',
+    )
+  : locale === 'ar'
+    ? project.translations.ar.summary
+    : project.translations.en.summary;
+---
+
+<section class="wrap section">
+  <div class="section-top">
+    <SectionHeading
+      locale={locale}
+      eyebrow={`05 / ${tr(locale, 'INTEGRATED STORY', 'قصة متكاملة')}`}
+      titleEn="One business. A connected presence."
+      titleAr="أعمال واحدة. حضور متكامل."
+    />
+  </div>
+  <div class="feature">
+    <img
+      src={project.primaryAsset.path}
+      width={project.primaryAsset.width}
+      height={project.primaryAsset.height}
+      alt={locale === 'ar' ? project.primaryAsset.alt.ar : project.primaryAsset.alt.en}
+      loading="lazy"
+      decoding="async"
+    />
+    <div>
+      {project.isDemo && <DemoBadge locale={locale} />}
+      <h3>{title}</h3>
+      <p>{description}</p>
+      <ActionLink
+        href={localePath(locale, `work/${project.id}`)}
+        label={tr(locale, 'Explore the case', 'استكشف الحالة')}
+        className="text-link"
+      />
+    </div>
+  </div>
+</section>

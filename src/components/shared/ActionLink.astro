@@ -1,0 +1,13 @@
+---
+export interface Props {
+  href: string;
+  label: string;
+  className?: string;
+}
+
+const { href, label, className = '' } = Astro.props;
+---
+
+<a class={className} href={href}>
+  {label} <span aria-hidden="true">↗</span>
+</a>

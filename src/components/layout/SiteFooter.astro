@@ -1,0 +1,57 @@
+---
+import type { AppConfig } from '../../schemas/config.ts';
+import type { Locale } from '../../schemas/content.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import type { NavItem } from './SiteHeader.astro';
+
+export interface Props {
+  locale: Locale;
+  config: AppConfig;
+  navItems: readonly NavItem[];
+}
+
+const { locale, config, navItems } = Astro.props;
+const year = new Date().getFullYear();
+const showAnalyticsSettings =
+  config.mode === 'production' && config.analytics.ga4Enabled && Boolean(config.analytics.ga4MeasurementId);
+---
+
+<footer class="wrap footer">
+  <div class="footer-main">
+    <div>
+      <a class="brand" href={localePath(locale)}>
+        <img src="/assets/mark.svg" alt="" width="40" height="40" />
+        <span>
+          sendian <small>MEDIA</small>
+        </span>
+      </a>
+      <p>{tr(locale, 'One idea. Every medium.', 'فكرة واحدة. عبر كل الوسائط.')}</p>
+      <p class="muted">{tr(locale, 'Qatar', 'قطر')}</p>
+    </div>
+    <div class="footer-links">
+      {navItems.map((item) => (
+        <a href={localePath(locale, item.path)}>{tr(locale, item.en, item.ar)}</a>
+      ))}
+      <a href={localePath(locale, 'contact')}>{tr(locale, 'Contact', 'تواصل')}</a>
+    </div>
+    <div>
+      {config.contact.email && (
+        <p>
+          <a href={`mailto:${config.contact.email}`}>{config.contact.email}</a>
+        </p>
+      )}
+      <a href={localePath(locale, 'privacy')}>{tr(locale, 'Privacy', 'الخصوصية')}</a>
+      {showAnalyticsSettings && (
+        <button type="button" data-consent-settings class="text-link">
+          {tr(locale, 'Analytics preferences', 'تفضيلات التحليلات')}
+        </button>
+      )}
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>
+      © {year} {config.legal.legalName || 'Sendian Media'}
+    </span>
+    <span>{tr(locale, 'DESIGN WITH INTENT.', 'تصميم له هدف.')}</span>
+  </div>
+</footer>

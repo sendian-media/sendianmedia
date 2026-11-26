@@ -1,0 +1,24 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { tr } from '../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+  eyebrow: string;
+  titleEn: string;
+  titleAr: string;
+  descEn?: string;
+  descAr?: string;
+}
+
+const { locale, eyebrow, titleEn, titleAr, descEn = '', descAr = '' } = Astro.props;
+---
+
+<div class="section-head">
+  <p class="eyebrow">
+    <span></span>
+    {eyebrow}
+  </p>
+  <h2>{tr(locale, titleEn, titleAr)}</h2>
+  {descEn && <p>{tr(locale, descEn, descAr)}</p>}
+</div>

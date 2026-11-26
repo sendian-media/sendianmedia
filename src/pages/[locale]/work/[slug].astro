@@ -1,0 +1,187 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { Locale, ResolvedProject } from '../../../schemas/content.ts';
+import { services } from '../../../content/services.ts';
+import { LOCALES, tr } from '../../../lib/localization/index.ts';
+import { getSiteRuntime } from '../../../lib/site-runtime.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectCard from '../../../components/portfolio/ProjectCard.astro';
+import ServiceRow from '../../../components/services/ServiceRow.astro';
+import ContactCta from '../../../components/shared/ContactCta.astro';
+import DemoBadge from '../../../components/shared/DemoBadge.astro';
+import PageHeader from '../../../components/shared/PageHeader.astro';
+import SectionHeading from '../../../components/shared/SectionHeading.astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const { projects } = await getSiteRuntime();
+  return LOCALES.flatMap((locale) =>
+    projects.map((project) => ({
+      params: { locale, slug: project.id },
+      props: { project },
+    })),
+  );
+};
+
+interface Props {
+  project: ResolvedProject;
+}
+
+const locale = Astro.params.locale as Locale;
+const { project } = Astro.props;
+const { config, projects, routes } = await getSiteRuntime();
+
+const clientName = locale === 'ar' ? project.client.name.ar : project.client.name.en;
+const industryName = locale === 'ar' ? project.client.industry.ar : project.client.industry.en;
+const tProject = project.translations[locale];
+const relatedServices = services.filter((s) => project.serviceIds.includes(s.id));
+const relatedProjects = projects.filter((x) => x.id !== project.id).slice(0, 2);
+---
+
+<BaseLayout
+  locale={locale}
+  path={`work/${project.id}`}
+  title={tProject.seoTitle}
+  description={tProject.seoDescription}
+  config={config}
+  routes={routes}
+>
+  <PageHeader
+    eyebrow={`${tr(locale, 'PORTFOLIO', 'الأعمال')} / ${clientName}`}
+    title={tProject.tagline}
+    description={tProject.summary}
+  />
+  <section class="wrap section compact">
+    <div class="wide-media">
+      <img
+        src={project.primaryAsset.path}
+        width={project.primaryAsset.width}
+        height={project.primaryAsset.height}
+        alt={
+          project.isDemo
+            ? tr(locale, 'Concept artwork, not completed client work', 'تصور بصري وليس عملاً منجزاً')
+            : project.primaryAsset.alt[locale]
+        }
+        fetchpriority="high"
+        decoding="async"
+      />
+      {project.isDemo && <DemoBadge locale={locale} />}
+    </div>
+
+    <div class="details-grid">
+      <div>
+        <p class="eyebrow">
+          {project.isDemo ? tr(locale, 'CLIENT / CANDIDATE', 'العميل / مرشح') : tr(locale, 'CLIENT', 'العميل')}
+        </p>
+        <h3>{clientName}</h3>
+      </div>
+      <div>
+        <p class="eyebrow">{tr(locale, 'INDUSTRY', 'القطاع')}</p>
+        <h3>{industryName}</h3>
+      </div>
+      <div>
+        <p class="eyebrow">{tr(locale, 'STATUS', 'الحالة')}</p>
+        <h3>
+          {project.isDemo
+            ? tr(locale, 'Concept only', 'تصور أولي')
+            : tr(locale, 'Published case study', 'دراسة حالة معتمدة')}
+        </h3>
+      </div>
+    </div>
+
+    <div class="editorial">
+      <div>
+        <p class="eyebrow">01 / {tr(locale, 'CHALLENGE', 'التحدي')}</p>
+        <h2>{tr(locale, 'Make the business easier to understand.', 'تقديم الأعمال بصورة أوضح.')}</h2>
+      </div>
+      <p>{tProject.challenge}</p>
+    </div>
+
+    <div class="editorial">
+      <div>
+        <p class="eyebrow">02 / {tr(locale, 'SCOPE', 'النطاق')}</p>
+        <h2>{tProject.scopeIntro}</h2>
+      </div>
+      <div>
+        {relatedServices.map((service, index) => (
+          <ServiceRow locale={locale} service={service} index={index} />
+        ))}
+      </div>
+    </div>
+
+    <div class="gallery">
+      {project.isDemo
+        ? project.serviceIds.map((serviceId) => {
+            const service = services.find((s) => s.id === serviceId);
+            const imgId = service?.imageId ?? 'corporate';
+            return (
+              <img
+                src={`/assets/${imgId}.svg`}
+                width="1200"
+                height="800"
+                alt={tr(locale, 'Illustrative design study', 'تصميم توضيحي')}
+                loading="lazy"
+                decoding="async"
+              />
+            );
+          })
+        : project.galleryAssets.map((asset) => (
+            <img
+              src={asset.path}
+              width={asset.width}
+              height={asset.height}
+              alt={asset.alt[locale]}
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+    </div>
+
+    <div class="editorial">
+      <div>
+        <p class="eyebrow">03 / {tr(locale, 'EVIDENCE', 'الأدلة')}</p>
+        <h2>{tr(locale, 'Impact, not invented claims.', 'أثر حقيقي لا ادعاءات.')}</h2>
+      </div>
+      <div>
+        {project.isDemo ? (
+          <p>
+            {tr(
+              locale,
+              'No verified outcomes have been entered. Demo numbers are examples of the display format, not performance.',
+              'لم تضاف نتائج مؤكدة. الأرقام التجريبية أمثلة على العرض وليست أداءً حقيقياً.',
+            )}
+          </p>
+        ) : (
+          project.outcomes.length === 0 && (
+            <p>
+              {tr(
+                locale,
+                'Verified delivery evidence documented without public numerical claims.',
+                'تم توثيق مخرجات المشروع دون نشر أرقام غير محققة.',
+              )}
+            </p>
+          )
+        )}
+        {project.outcomes.map((outcome) => (
+          <div class="demo-metric">
+            <strong>{outcome.value}</strong> {outcome.label[locale]}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionHeading
+      locale={locale}
+      eyebrow={`04 / ${tr(locale, 'RELATED WORK', 'أعمال ذات صلة')}`}
+      titleEn="More to explore."
+      titleAr="المزيد للاستكشاف."
+    />
+    <div class="work-grid">
+      {relatedProjects.map((item) => (
+        <ProjectCard locale={locale} project={item} />
+      ))}
+    </div>
+  </section>
+  <ContactCta locale={locale} />
+</BaseLayout>

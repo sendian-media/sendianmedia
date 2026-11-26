@@ -1,0 +1,43 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { Locale } from '../../schemas/content.ts';
+import { LOCALES, tr } from '../../lib/localization/index.ts';
+import { getSiteRuntime } from '../../lib/site-runtime.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DemoBadge from '../../components/shared/DemoBadge.astro';
+import PageHeader from '../../components/shared/PageHeader.astro';
+
+export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
+
+const locale = Astro.params.locale as Locale;
+const { config, legal, routes } = await getSiteRuntime();
+const localizedLegal = legal.translations[locale];
+const isDraftLegal = config.mode !== 'production' || legal.sourceTier !== 'production' || !legal.approved;
+---
+
+<BaseLayout
+  locale={locale}
+  path="privacy"
+  title={tr(locale, 'Privacy notice', 'إشعار الخصوصية')}
+  description={tr(locale, 'Privacy information.', 'معلومات الخصوصية.')}
+  config={config}
+  routes={routes}
+>
+  <PageHeader eyebrow={localizedLegal.eyebrow} title={localizedLegal.title} description={localizedLegal.intro} />
+  <article class="wrap prose">
+    {isDraftLegal && (
+      <DemoBadge
+        locale={locale}
+        labelEn="Draft — not an approved legal notice"
+        labelAr="مسودة — ليست إشعاراً قانونياً معتمداً"
+      />
+    )}
+    {localizedLegal.sections.map((section) => (
+      <>
+        <h2>{section.heading}</h2>
+        <p>{section.body}</p>
+      </>
+    ))}
+    {config.contact.email && <a href={`mailto:${config.contact.email}`}>{config.contact.email}</a>}
+  </article>
+</BaseLayout>

@@ -1,0 +1,71 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import ActionLink from '../shared/ActionLink.astro';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="hero wrap">
+  <div class="hero-copy">
+    <p class="eyebrow">
+      <span></span>
+      {tr(locale, 'CREATIVE & DIGITAL AGENCY · QATAR', 'وكالة إبداعية ورقمية · قطر')}
+    </p>
+    {locale === 'ar' ? (
+      <h1>
+        فكرة واحدة.
+        <br />
+        عبر كل
+        <br />
+        <em>الوسائط.</em>
+      </h1>
+    ) : (
+      <h1>
+        One idea.
+        <br />
+        Every
+        <br />
+        <em>medium.</em>
+      </h1>
+    )}
+    <p class="intro">
+      {tr(
+        locale,
+        'Branding, websites, content and marketing. Connected to create a stronger business presence.',
+        'الهوية والمواقع والمحتوى والتسويق. نربطها لتعزيز حضور أعمالك.',
+      )}
+    </p>
+    <div class="hero-actions">
+      <ActionLink
+        href={localePath(locale, 'work')}
+        label={tr(locale, 'Explore our work', 'استكشف أعمالنا')}
+        className="button"
+      />
+      <ActionLink
+        href={localePath(locale, 'contact')}
+        label={tr(locale, 'Let’s talk', 'لنتحدث')}
+        className="text-link"
+      />
+    </div>
+  </div>
+  <div class="hero-visual">
+    <img
+      class="hero-art"
+      src="/assets/hero.svg"
+      width="1200"
+      height="800"
+      alt=""
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="hero-caption">
+      <span>01 / {tr(locale, 'THE SPACE BETWEEN', 'المساحة بين الأفكار')}</span>
+      <span>{tr(locale, 'IDEA → IMPACT', 'من الفكرة إلى الأثر')}</span>
+    </div>
+  </div>
+</section>

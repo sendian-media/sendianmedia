@@ -1,0 +1,51 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { Locale } from '../../schemas/content.ts';
+import { LOCALES, tr } from '../../lib/localization/index.ts';
+import { getSiteRuntime } from '../../lib/site-runtime.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProcessGrid from '../../components/home/ProcessGrid.astro';
+import ContactCta from '../../components/shared/ContactCta.astro';
+import PageHeader from '../../components/shared/PageHeader.astro';
+
+export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
+
+const locale = Astro.params.locale as Locale;
+const { config, routes } = await getSiteRuntime();
+---
+
+<BaseLayout
+  locale={locale}
+  path="about"
+  title={tr(locale, 'About us', 'عن الوكالة')}
+  description={tr(locale, 'Creative thinking and technical craft.', 'تفكير إبداعي وإتقان تقني.')}
+  config={config}
+  routes={routes}
+>
+  <PageHeader
+    eyebrow={`04 / ${tr(locale, 'ABOUT', 'عن الوكالة')}`}
+    title={tr(locale, 'Creative thinking. Technical craft.', 'تفكير إبداعي. إتقان تقني.')}
+    description={tr(
+      locale,
+      'Sendian Media is a Qatar-focused creative and digital agency. We connect branding, websites, content and marketing.',
+      'سنديان ميديا وكالة إبداعية ورقمية تركز على قطر. نربط الهوية والمواقع والمحتوى والتسويق.',
+    )}
+  />
+  <section class="wrap section compact">
+    <div class="wide-media">
+      <img src="/assets/hero.svg" width="1200" height="800" alt="" loading="lazy" decoding="async" />
+    </div>
+    <div class="editorial">
+      <h2>{tr(locale, 'One idea. Every medium.', 'فكرة واحدة. عبر كل الوسائط.')}</h2>
+      <p>
+        {tr(
+          locale,
+          'We believe every customer interaction should express the same brand promise. Our work brings creative disciplines and digital experiences together around a common strategy.',
+          'نؤمن بأن كل تفاعل مع العميل يجب أن يعكس وعد العلامة نفسه. نجمع التخصصات الإبداعية والتجارب الرقمية حول استراتيجية واحدة.',
+        )}
+      </p>
+    </div>
+    <ProcessGrid locale={locale} />
+  </section>
+  <ContactCta locale={locale} />
+</BaseLayout>

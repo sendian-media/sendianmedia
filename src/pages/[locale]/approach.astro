@@ -1,0 +1,47 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { Locale } from '../../schemas/content.ts';
+import { LOCALES, tr } from '../../lib/localization/index.ts';
+import { getSiteRuntime } from '../../lib/site-runtime.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OmnichannelExplorer from '../../components/home/OmnichannelExplorer.astro';
+import ProcessGrid from '../../components/home/ProcessGrid.astro';
+import ContactCta from '../../components/shared/ContactCta.astro';
+import PageHeader from '../../components/shared/PageHeader.astro';
+import SectionHeading from '../../components/shared/SectionHeading.astro';
+
+export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
+
+const locale = Astro.params.locale as Locale;
+const { config, routes } = await getSiteRuntime();
+---
+
+<BaseLayout
+  locale={locale}
+  path="approach"
+  title={tr(locale, 'Our omnichannel approach', 'منهج التسويق المتكامل')}
+  description={tr(locale, 'One connected customer experience.', 'تجربة عميل متكاملة.')}
+  config={config}
+  routes={routes}
+>
+  <PageHeader
+    eyebrow={`03 / ${tr(locale, 'APPROACH', 'المنهج')}`}
+    title={tr(locale, 'One business. One experience.', 'أعمال واحدة. تجربة واحدة.')}
+    description={tr(
+      locale,
+      'We connect creative work and customer journeys instead of treating channels as separate deliverables.',
+      'نربط العمل الإبداعي برحلة العميل بدلاً من التعامل مع القنوات بشكل منفصل.',
+    )}
+  />
+  <OmnichannelExplorer locale={locale} eyebrowNumber="03" />
+  <section class="wrap section">
+    <SectionHeading
+      locale={locale}
+      eyebrow={`02 / ${tr(locale, 'PROCESS', 'العملية')}`}
+      titleEn="From clarity to impact."
+      titleAr="من الوضوح إلى الأثر."
+    />
+    <ProcessGrid locale={locale} />
+  </section>
+  <ContactCta locale={locale} />
+</BaseLayout>

@@ -1,0 +1,14 @@
+dist/
+dist-astro/
+dist.next/
+.astro/
+node_modules/
+studio/
+artifacts/
+project-documentation/
+verification/
+PACKAGE-SHA256.txt
+*.css
+*.svg
+*.png
+*.json

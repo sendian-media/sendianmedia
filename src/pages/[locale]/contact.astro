@@ -1,0 +1,57 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { Locale } from '../../schemas/content.ts';
+import { LOCALES, tr } from '../../lib/localization/index.ts';
+import { getSiteRuntime } from '../../lib/site-runtime.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactForm from '../../components/forms/ContactForm.astro';
+import PageHeader from '../../components/shared/PageHeader.astro';
+
+export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
+
+const locale = Astro.params.locale as Locale;
+const { config, routes } = await getSiteRuntime();
+---
+
+<BaseLayout
+  locale={locale}
+  path="contact"
+  title={tr(locale, 'Contact', 'تواصل معنا')}
+  description={tr(locale, 'Start a project conversation.', 'ابدأ محادثة حول مشروعك.')}
+  config={config}
+  routes={routes}
+>
+  <PageHeader
+    eyebrow={`05 / ${tr(locale, 'CONTACT', 'تواصل معنا')}`}
+    title={tr(locale, 'Tell us what you’re building.', 'أخبرنا عما تريد بناءه.')}
+    description={tr(
+      locale,
+      'A new brand, a better website, a campaign or something bigger.',
+      'علامة جديدة أو موقع أفضل أو حملة أو مشروع أكبر.',
+    )}
+  />
+  <section class="wrap section compact contact-grid">
+    <div>
+      <h2>{tr(locale, 'Start a conversation.', 'ابدأ المحادثة.')}</h2>
+      <p>
+        {tr(
+          locale,
+          'Share your objectives and the services you are interested in.',
+          'شاركنا أهدافك والخدمات التي تهمك.',
+        )}
+      </p>
+      {config.contact.email && (
+        <p>
+          <a href={`mailto:${config.contact.email}`}>{config.contact.email}</a>
+        </p>
+      )}
+      {config.contact.phone && (
+        <p>
+          <a href={`tel:${config.contact.phone}`}>{config.contact.phone}</a>
+        </p>
+      )}
+      <p class="muted">{tr(locale, 'Qatar', 'قطر')}</p>
+    </div>
+    <ContactForm locale={locale} config={config} />
+  </section>
+</BaseLayout>

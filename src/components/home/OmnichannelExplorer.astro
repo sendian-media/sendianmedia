@@ -1,0 +1,62 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { channels } from '../../content/channels.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import ActionLink from '../shared/ActionLink.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+export interface Props {
+  locale: Locale;
+  eyebrowNumber?: string;
+}
+
+const { locale, eyebrowNumber = '03' } = Astro.props;
+---
+
+<section class="ecosystem wrap" id="ecosystem">
+  <SectionHeading
+    locale={locale}
+    eyebrow={`${eyebrowNumber} / ${tr(locale, 'CONNECTED THINKING', 'التسويق المتكامل')}`}
+    titleEn="One brand. Every touchpoint."
+    titleAr="علامة واحدة. في كل نقطة تواصل."
+    descEn="Choose a channel to see what it contributes to a connected customer experience."
+    descAr="اختر قناة لتتعرف على دورها في تجربة عميل متكاملة."
+  />
+  <div class="explorer" data-explorer>
+    <div class="channel-list" aria-label={tr(locale, 'Touchpoints', 'نقاط التواصل')}>
+      {channels.map((ch, index) => (
+        <a href={`#channel-${ch.id}`} data-channel={ch.id} class={index === 0 ? 'active' : undefined}>
+          <span>0{index + 1}</span>
+          {tr(locale, ch.en, ch.ar)}
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+    <div class="channel-panels">
+      {channels.map((ch) => (
+        <article id={`channel-${ch.id}`} data-panel={ch.id} class="channel-panel">
+          <div class="channel-art">
+            <img
+              src={`/assets/${ch.id}.svg`}
+              width="1200"
+              height="800"
+              alt={tr(locale, 'Illustrative touchpoint', 'تصور لنقطة تواصل')}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="channel-copy">
+            <p class="eyebrow">{tr(locale, 'ILLUSTRATIVE TOUCHPOINT', 'نقطة تواصل توضيحية')}</p>
+            <h3>{tr(locale, ch.en, ch.ar)}</h3>
+            <p>{tr(locale, ch.descriptionEn, ch.descriptionAr)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+  <ActionLink
+    href={localePath(locale, 'approach')}
+    label={tr(locale, 'Discover our approach', 'اكتشف منهجنا')}
+    className="text-link"
+  />
+</section>

@@ -1,0 +1,14 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { tr } from '../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+  labelEn?: string;
+  labelAr?: string;
+}
+
+const { locale, labelEn = 'Concept / placeholder', labelAr = 'تصور أولي / محتوى تجريبي' } = Astro.props;
+---
+
+<span class="demo-tag">{tr(locale, labelEn, labelAr)}</span>

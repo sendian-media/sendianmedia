@@ -1,0 +1,26 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { tr } from '../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const items: readonly [string, string][] = [
+  ['STRATEGY', 'الاستراتيجية'],
+  ['DESIGN', 'التصميم'],
+  ['DIGITAL', 'الرقمية'],
+  ['MEDIA', 'الإعلام'],
+  ['GROWTH', 'النمو'],
+];
+---
+
+<div class="ticker wrap">
+  {items.map(([en, ar], index) => (
+    <>
+      {index > 0 && <i />}
+      <span>{tr(locale, en, ar)}</span>
+    </>
+  ))}
+</div>

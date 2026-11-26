@@ -1,0 +1,86 @@
+---
+import type { AppConfig } from '../../schemas/config.ts';
+import type { Locale } from '../../schemas/content.ts';
+import { services } from '../../content/services.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import ActionLink from '../shared/ActionLink.astro';
+
+export interface Props {
+  locale: Locale;
+  config: AppConfig;
+}
+
+const { locale, config } = Astro.props;
+const useLiveHubspot = config.mode === 'production' && !config.previewFlags.useMockContactForm;
+const formId = locale === 'ar' ? config.hubspot.formAr : config.hubspot.formEn;
+---
+
+<div class="form-box">
+  {useLiveHubspot ? (
+    <>
+      <div
+        data-hubspot
+        data-editor={config.hubspot.editor}
+        data-portal={config.hubspot.portalId}
+        data-region={config.hubspot.region}
+        data-form={formId}
+      />
+      <p data-form-status aria-live="polite">
+        {tr(locale, 'Loading enquiry form…', 'جاري تحميل نموذج التواصل…')}
+      </p>
+      <noscript>
+        {tr(
+          locale,
+          'JavaScript is needed for the form. Please use the contact details.',
+          'يتطلب النموذج JavaScript. يرجى استخدام بيانات التواصل.',
+        )}
+      </noscript>
+    </>
+  ) : (
+    <>
+      <p class="demo-tag">{tr(locale, 'Preview form · no data is sent', 'نموذج تجريبي · لا يتم إرسال بيانات')}</p>
+      <form data-demo-form>
+        <label>
+          {tr(locale, 'Full name', 'الاسم الكامل')}
+          <input required autocomplete="name" />
+        </label>
+        <label>
+          {tr(locale, 'Company', 'الشركة')}
+          <input required autocomplete="organization" />
+        </label>
+        <label>
+          {tr(locale, 'Email', 'البريد الإلكتروني')}
+          <input type="email" required autocomplete="email" />
+        </label>
+        <label>
+          {tr(locale, 'Phone (optional)', 'الهاتف (اختياري)')}
+          <input type="tel" autocomplete="tel" />
+        </label>
+        <label>
+          {tr(locale, 'Interested service', 'الخدمة المطلوبة')}
+          <select required>
+            <option value="">{tr(locale, 'Choose a service', 'اختر خدمة')}</option>
+            {services.map((s) => (
+              <option>{locale === 'ar' ? s.ar : s.en}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {tr(locale, 'Project description', 'وصف المشروع')}
+          <textarea required rows="4" />
+        </label>
+        <button type="submit" class="button">
+          {tr(locale, 'Preview enquiry', 'معاينة الاستفسار')} ↗
+        </button>
+        <p role="status" data-demo-status />
+      </form>
+    </>
+  )}
+  <p class="small-text">
+    <ActionLink
+      href={localePath(locale, 'privacy')}
+      label={tr(locale, 'Privacy notice', 'إشعار الخصوصية')}
+      className="text-link"
+    />
+  </p>
+</div>

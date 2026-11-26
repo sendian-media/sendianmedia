@@ -1,0 +1,123 @@
+---
+import type { PortableTextBlock } from '../../schemas/content.ts';
+import { sanitizeExternalUrl } from '../../lib/integrations/sanity.ts';
+
+export interface Props {
+  blocks: readonly PortableTextBlock[];
+}
+
+const { blocks } = Astro.props;
+
+interface RenderedList {
+  kind: 'ul' | 'ol';
+  items: { spans: { text: string; strong: boolean; em: boolean; href: string }[] }[];
+}
+
+interface RenderedNode {
+  kind: 'heading' | 'paragraph' | 'h2' | 'h3' | 'blockquote' | 'list';
+  text?: string;
+  spans?: { text: string; strong: boolean; em: boolean; href: string }[];
+  list?: RenderedList;
+}
+
+const nodes: RenderedNode[] = [];
+let openList: RenderedList | null = null;
+
+for (const block of blocks) {
+  if ('type' in block) {
+    if (openList) {
+      nodes.push({ kind: 'list', list: openList });
+      openList = null;
+    }
+    nodes.push({ kind: block.type === 'heading' ? 'heading' : 'paragraph', text: block.text });
+    continue;
+  }
+
+  const markMap = new Map((block.markDefs ?? []).map((def) => [def._key, def]));
+  const spans = block.children.map((span) => {
+    const marks = span.marks ?? [];
+    let href = '';
+    for (const m of marks) {
+      const def = markMap.get(m);
+      if (def?._type === 'link') {
+        href = sanitizeExternalUrl(def.href);
+      }
+    }
+    return {
+      text: span.text,
+      strong: marks.includes('strong'),
+      em: marks.includes('em'),
+      href,
+    };
+  });
+
+  if (block.listItem) {
+    const listKind = block.listItem === 'number' ? 'ol' : 'ul';
+    if (!openList || openList.kind !== listKind) {
+      if (openList) nodes.push({ kind: 'list', list: openList });
+      openList = { kind: listKind, items: [] };
+    }
+    openList.items.push({ spans });
+  } else {
+    if (openList) {
+      nodes.push({ kind: 'list', list: openList });
+      openList = null;
+    }
+    const style = block.style ?? 'normal';
+    const kind = style === 'h2' || style === 'h3' || style === 'blockquote' ? style : 'paragraph';
+    nodes.push({ kind, spans });
+  }
+}
+
+if (openList) {
+  nodes.push({ kind: 'list', list: openList });
+}
+---
+
+{nodes.map((node) => {
+  if (node.kind === 'heading') return <h2>{node.text}</h2>;
+  if (node.kind === 'list' && node.list) {
+    const ListTag = node.list.kind === 'ol' ? 'ol' : 'ul';
+    return (
+      <ListTag>
+        {node.list.items.map((item) => (
+          <li>
+            {item.spans.map((s) => {
+              let inner: unknown = s.text;
+              if (s.strong) inner = <strong>{inner}</strong>;
+              if (s.em) inner = <em>{inner}</em>;
+              return s.href ? (
+                <a href={s.href} rel="noopener noreferrer">
+                  {inner}
+                </a>
+              ) : (
+                inner
+              );
+            })}
+          </li>
+        ))}
+      </ListTag>
+    );
+  }
+
+  const Tag = node.kind === 'h2' || node.kind === 'h3' || node.kind === 'blockquote' ? node.kind : 'p';
+  if (node.text !== undefined) {
+    return <Tag>{node.text}</Tag>;
+  }
+  return (
+    <Tag>
+      {(node.spans ?? []).map((s) => {
+        let inner: unknown = s.text;
+        if (s.strong) inner = <strong>{inner}</strong>;
+        if (s.em) inner = <em>{inner}</em>;
+        return s.href ? (
+          <a href={s.href} rel="noopener noreferrer">
+            {inner}
+          </a>
+        ) : (
+          inner
+        );
+      })}
+    </Tag>
+  );
+})}

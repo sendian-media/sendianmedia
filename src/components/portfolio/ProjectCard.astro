@@ -1,0 +1,49 @@
+---
+import type { Locale, ResolvedProject } from '../../schemas/content.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import DemoBadge from '../shared/DemoBadge.astro';
+
+export interface Props {
+  locale: Locale;
+  project: ResolvedProject;
+}
+
+const { locale, project } = Astro.props;
+const clientName = locale === 'ar' ? project.client.name.ar : project.client.name.en;
+const industryLabel = locale === 'ar' ? project.client.industry.ar : project.client.industry.en;
+const tagline = locale === 'ar' ? project.translations.ar.tagline : project.translations.en.tagline;
+const assetAlt = locale === 'ar' ? project.primaryAsset.alt.ar : project.primaryAsset.alt.en;
+---
+
+<article
+  class="project-card"
+  data-client={project.id}
+  data-industry={project.client.industry.en}
+  data-discipline={project.serviceIds.join(' ')}
+>
+  <a href={localePath(locale, `work/${project.id}`)}>
+    <div class="project-image">
+      <img
+        src={project.primaryAsset.path}
+        width={project.primaryAsset.width}
+        height={project.primaryAsset.height}
+        alt={assetAlt}
+        loading="lazy"
+        decoding="async"
+      />
+      {project.isDemo && <DemoBadge locale={locale} />}
+      <span class="project-arrow" aria-hidden="true">
+        ↗
+      </span>
+    </div>
+    <div class="project-meta">
+      <div>
+        <p class="eyebrow">
+          {clientName} / {industryLabel}
+        </p>
+        <h3>{tagline}</h3>
+      </div>
+      <span class="small-text">{tr(locale, 'View project', 'عرض المشروع')} ↗</span>
+    </div>
+  </a>
+</article>

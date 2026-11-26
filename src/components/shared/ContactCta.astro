@@ -1,0 +1,33 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import ActionLink from './ActionLink.astro';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="contact-cta wrap">
+  <p class="eyebrow">
+    <span></span>
+    {tr(locale, 'LET’S CONNECT', 'لنتواصل')}
+  </p>
+  <h2>{tr(locale, 'What’s your next move?', 'ما خطوتك القادمة؟')}</h2>
+  <div class="cta-bottom">
+    <p>
+      {tr(
+        locale,
+        'A new brand, a better website, or a more connected marketing strategy.',
+        'علامة جديدة، موقع أفضل، أو استراتيجية تسويق أكثر ترابطاً.',
+      )}
+    </p>
+    <ActionLink
+      href={localePath(locale, 'contact')}
+      label={tr(locale, 'Start a conversation', 'ابدأ المحادثة')}
+      className="button"
+    />
+  </div>
+</section>

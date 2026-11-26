@@ -1,0 +1,34 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { tr } from '../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="philosophy">
+  <div class="wrap philosophy-inner">
+    <p class="eyebrow">
+      <span></span>02 / {tr(locale, 'OUR PHILOSOPHY', 'فلسفتنا')}
+    </p>
+    <h2>
+      {tr(
+        locale,
+        'Your customers don’t experience your business in channels.',
+        'لا يختبر عملاؤك أعمالك كقنوات منفصلة.',
+      )}
+      <br />
+      <em>{tr(locale, 'They experience one brand.', 'بل يختبرون علامة واحدة.')}</em>
+    </h2>
+    <p>
+      {tr(
+        locale,
+        'Every interaction is an opportunity to make the same promise clearer. We connect the creative and the technical, so your presence works as one.',
+        'كل تفاعل فرصة لتوضيح الوعد نفسه. نربط الإبداع بالتقنية ليعمل حضورك كمنظومة واحدة.',
+      )}
+    </p>
+  </div>
+</section>

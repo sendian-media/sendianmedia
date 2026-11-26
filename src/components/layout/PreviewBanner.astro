@@ -1,0 +1,22 @@
+---
+import type { AppMode } from '../../schemas/config.ts';
+import type { Locale } from '../../schemas/content.ts';
+import { tr } from '../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+  mode: AppMode;
+}
+
+const { locale, mode } = Astro.props;
+const label =
+  mode === 'staging'
+    ? tr(locale, 'PROTECTED STAGING · Non-production build', 'بيئة اختبار محمية · نسخة غير مخصصة للنشر العام')
+    : tr(
+        locale,
+        'PRIVATE PREVIEW · Illustrative portfolio, no live enquiries',
+        'معاينة خاصة · أعمال توضيحية دون إرسال استفسارات',
+      );
+---
+
+{mode !== 'production' && <div class="preview-bar">{label}</div>}

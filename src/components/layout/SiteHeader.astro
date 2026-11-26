@@ -1,0 +1,48 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { localePath, oppositeLocale, tr } from '../../lib/localization/index.ts';
+import ActionLink from '../shared/ActionLink.astro';
+
+export interface NavItem {
+  path: string;
+  en: string;
+  ar: string;
+}
+
+export interface Props {
+  locale: Locale;
+  currentPath: string;
+  navItems: readonly NavItem[];
+  counterpartPath: string;
+}
+
+const { locale, currentPath, navItems, counterpartPath } = Astro.props;
+const other = oppositeLocale(locale);
+const isArabic = locale === 'ar';
+---
+
+<header class="site-header wrap">
+  <a class="brand" href={localePath(locale)} aria-label="Sendian Media">
+    <img src="/assets/mark.svg" width="42" height="42" alt="" />
+    <span>
+      sendian <small>MEDIA</small>
+    </span>
+  </a>
+  <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>
+    {tr(locale, 'Menu', 'القائمة')} <span aria-hidden="true">☰</span>
+  </button>
+  <nav id="navigation" aria-label={tr(locale, 'Main navigation', 'القائمة الرئيسية')}>
+    {navItems.map((item) => {
+      const isCurrent = currentPath === item.path || currentPath.startsWith(`${item.path}/`);
+      return (
+        <a href={localePath(locale, item.path)} aria-current={isCurrent ? 'page' : undefined}>
+          {tr(locale, item.en, item.ar)}
+        </a>
+      );
+    })}
+    <a class="language" href={localePath(other, counterpartPath)} lang={other} hreflang={other}>
+      {isArabic ? 'EN' : 'العربية'}
+    </a>
+    <ActionLink href={localePath(locale, 'contact')} label={tr(locale, 'Let’s talk', 'لنتحدث')} className="nav-cta" />
+  </nav>
+</header>

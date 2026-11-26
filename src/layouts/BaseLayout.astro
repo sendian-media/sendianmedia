@@ -1,0 +1,102 @@
+---
+import '../styles/site.css';
+import type { AppConfig } from '../schemas/config.ts';
+import type { Locale } from '../schemas/content.ts';
+import { htmlDir, localePath, oppositeLocale, tr } from '../lib/localization/index.ts';
+import { buildOrganizationJsonLd, findCounterpartRoute, type RouteEntry } from '../lib/seo/index.ts';
+import PreviewBanner from '../components/layout/PreviewBanner.astro';
+import SiteHeader, { type NavItem } from '../components/layout/SiteHeader.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import AnalyticsConsent from '../components/navigation/AnalyticsConsent.astro';
+
+export interface Props {
+  locale: Locale;
+  path: string;
+  title: string;
+  description: string;
+  config: AppConfig;
+  routes: readonly RouteEntry[];
+  noindex?: boolean;
+  isArticle?: boolean;
+  translationId?: string;
+}
+
+const {
+  locale,
+  path,
+  title,
+  description,
+  config,
+  routes,
+  noindex: routeNoindex = false,
+  isArticle = false,
+  translationId,
+} = Astro.props;
+
+const other = oppositeLocale(locale);
+const currentRoute: RouteEntry = { locale, path, noindex: routeNoindex, translationId };
+const counterpart = findCounterpartRoute(currentRoute, routes);
+const canonical = config.site + localePath(locale, path);
+const noindex = config.mode !== 'production' || routeNoindex;
+const schemaJson = buildOrganizationJsonLd(config);
+
+const allNavItems: NavItem[] = [
+  { path: 'work', en: 'Work', ar: 'الأعمال' },
+  { path: 'services', en: 'Services', ar: 'الخدمات' },
+  { path: 'approach', en: 'Approach', ar: 'المنهج' },
+  { path: 'about', en: 'About', ar: 'عن الوكالة' },
+  { path: 'insights', en: 'Insights', ar: 'رؤى' },
+];
+
+const navItems = allNavItems.filter(
+  (item) => item.path !== 'insights' || routes.some((r) => r.locale === locale && r.path === 'insights' && !r.noindex),
+);
+---
+
+<!doctype html>
+<html lang={locale} dir={htmlDir(locale)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Sendian Media</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
+    <link rel="canonical" href={canonical} />
+    {counterpart && (
+      <>
+        <link rel="alternate" hreflang={`${locale}-QA`} href={canonical} />
+        <link rel="alternate" hreflang={`${other}-QA`} href={config.site + localePath(other, counterpart.path)} />
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={config.site + localePath('en', locale === 'en' ? path : counterpart.path)}
+        />
+      </>
+    )}
+    <meta property="og:title" content={`${title} | Sendian Media`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${config.site}/assets/hero.svg`} />
+    <meta property="og:type" content={isArticle ? 'article' : 'website'} />
+    <link rel="icon" href="/assets/mark-orange.svg" />
+    {!noindex && <script type="application/ld+json" set:html={schemaJson} />}
+  </head>
+  <body
+    data-mode={config.mode}
+    data-ga={config.mode === 'production' && config.analytics.ga4Enabled ? config.analytics.ga4MeasurementId : ''}
+  >
+    <a class="skip" href="#main">
+      {tr(locale, 'Skip to content', 'انتقل للمحتوى')}
+    </a>
+    <PreviewBanner locale={locale} mode={config.mode} />
+    <SiteHeader locale={locale} currentPath={path} navItems={navItems} counterpartPath={counterpart?.path ?? ''} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} config={config} navItems={navItems} />
+    <AnalyticsConsent locale={locale} config={config} />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>

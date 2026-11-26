@@ -1,0 +1,52 @@
+---
+import type { Locale, ResolvedProject } from '../../schemas/content.ts';
+import { services } from '../../content/services.ts';
+import { tr } from '../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+  projects: readonly ResolvedProject[];
+}
+
+const { locale, projects } = Astro.props;
+const uniqueIndustries = [...new Map(projects.map((p) => [p.client.industry.en, p.client.industry])).values()];
+---
+
+<div class="filters" data-filters>
+  <label>
+    {tr(locale, 'Client', 'العميل')}
+    <select data-filter="client">
+      <option value="">{tr(locale, 'All clients', 'كل العملاء')}</option>
+      {projects.map((p) => (
+        <option value={p.id}>{locale === 'ar' ? p.client.name.ar : p.client.name.en}</option>
+      ))}
+    </select>
+  </label>
+  <label>
+    {tr(locale, 'Discipline', 'التخصص')}
+    <select data-filter="discipline">
+      <option value="">{tr(locale, 'All disciplines', 'كل التخصصات')}</option>
+      {services.map((s) => (
+        <option value={s.id}>{locale === 'ar' ? s.ar : s.en}</option>
+      ))}
+    </select>
+  </label>
+  <label>
+    {tr(locale, 'Industry', 'القطاع')}
+    <select data-filter="industry">
+      <option value="">{tr(locale, 'All industries', 'كل القطاعات')}</option>
+      {uniqueIndustries.map((ind) => (
+        <option value={ind.en}>{locale === 'ar' ? ind.ar : ind.en}</option>
+      ))}
+    </select>
+  </label>
+  <button type="button" class="outline" data-reset>
+    {tr(locale, 'Reset', 'إعادة ضبط')}
+  </button>
+</div>
+<p class="filter-count" aria-live="polite">
+  <span data-count>{projects.length}</span> {tr(locale, 'projects', 'مشروع')}
+</p>
+<p data-empty hidden>
+  {tr(locale, 'No projects match these filters.', 'لا توجد مشاريع مطابقة.')}
+</p>
