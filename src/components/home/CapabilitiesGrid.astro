@@ -1,0 +1,462 @@
+---
+import type { Locale, ServiceRecord } from '../../schemas/content.ts';
+import { services } from '../../content/services.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import ActionLink from '../shared/ActionLink.astro';
+
+export interface Props {
+  locale: Locale;
+  eyebrowNumber?: string;
+}
+
+const { locale, eyebrowNumber = '04' } = Astro.props;
+
+// Owner-selected capabilities for the homepage, in display order.
+const featured = [0, 1, 6, 4, 2, 10]
+  .map((index) => services[index])
+  .filter((service): service is ServiceRecord => Boolean(service));
+
+// Pexels imagery, free for commercial use; sources are listed in public/licenses/pexels.md.
+const visuals: Record<string, string> = {
+  branding: '/assets/capabilities/branding.jpg',
+  'web-design-development': '/assets/capabilities/web.jpg',
+  'media-production': '/assets/capabilities/media.jpg',
+  'social-media': '/assets/capabilities/social.jpg',
+  'digital-marketing': '/assets/capabilities/marketing.jpg',
+  'digital-systems': '/assets/capabilities/analytics.jpg',
+};
+
+// Two columns, alternating tall cards, as in the reference.
+const columns = [
+  featured.slice(0, 3).map((service, index) => ({ service, tall: index === 2 })),
+  featured.slice(3).map((service, index) => ({ service, tall: index === 0 })),
+];
+---
+
+<section class="caps" id="capabilities" data-caps>
+  <div class="caps-glow" data-caps-glow aria-hidden="true">
+    <canvas data-caps-ascii></canvas>
+  </div>
+
+  <div class="wrap caps-inner">
+    <div class="caps-head">
+      <p class="eyebrow">
+        <span></span>
+        {`${eyebrowNumber} / ${tr(locale, 'CAPABILITIES', 'القدرات')}`}
+      </p>
+      <div class="caps-head-row">
+        <h2 class="caps-title">
+          <span class="caps-line" style="--i: 0">
+            {tr(locale, 'Everything works', 'كل شيء يعمل')}
+          </span>
+          <span class="caps-line" style="--i: 1">
+            {tr(locale, 'better together.', 'بشكل أفضل معًا.')}
+          </span>
+        </h2>
+        <ActionLink
+          href={localePath(locale, 'services')}
+          label={tr(locale, 'All services', 'كل الخدمات')}
+          className="text-link"
+        />
+      </div>
+    </div>
+
+    <div class="caps-grid">
+      {columns.map((column) => (
+        <div class="caps-col">
+          {column.map(({ service, tall }) => {
+            const src = visuals[service.id];
+            return (
+              <a
+                class:list={['caps-card', { 'is-tall': tall }]}
+                href={localePath(locale, `services/${service.id}`)}
+                data-caps-card
+              >
+                <div class="caps-card-head">
+                  <span class="caps-card-dot" aria-hidden="true" />
+                  <h3 class="caps-card-label">{tr(locale, service.en, service.ar)}</h3>
+                </div>
+                <p class="caps-card-copy">{tr(locale, service.descriptionEn, service.descriptionAr)}</p>
+                <span class="caps-card-arrow" aria-hidden="true">
+                  ↗
+                </span>
+                {src && (
+                  <div class="caps-card-visual">
+                    <img
+                      src={src}
+                      alt=""
+                      width="1200"
+                      height="800"
+                      loading="lazy"
+                      decoding="async"
+                      data-caps-parallax
+                    />
+                  </div>
+                )}
+              </a>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-caps]');
+  const layer = section?.querySelector<HTMLElement>('[data-caps-glow]');
+  const canvas = section?.querySelector<HTMLCanvasElement>('canvas[data-caps-ascii]');
+
+  if (section && layer && canvas) {
+    let started = false;
+    const start = async () => {
+      if (started) return;
+      started = true;
+      const { mountGradientAscii } = await import('../../scripts/gradient-ascii.ts');
+      const dispose = mountGradientAscii(layer, canvas, {
+        colors: ['#ffffff', '#ffffff', '#c5630c'],
+        shape: 'horizon',
+        characters: ' =+xX0S8#@',
+        cellSize: 18,
+        density: 0.8,
+        glyphOpacity: 0.5,
+        flicker: 0.42,
+        flow: 0.65,
+        gradientOpacity: 0.45,
+        glow: 0.2,
+        grain: 0.08,
+        lightMode: true,
+      });
+      // Without WebGL2 the section keeps its static gradient.
+      section.dataset.glow = dispose ? 'live' : 'static';
+      if (!dispose) return;
+      canvas.addEventListener('contextlost', () => {
+        dispose();
+        section.dataset.glow = 'static';
+      });
+    };
+
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        void start();
+      },
+      { rootMargin: '150px' },
+    ).observe(section);
+  }
+
+  // Scroll reveal (heading lines, then cards) and the card-image parallax.
+  if (section) {
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const head = section.querySelector<HTMLElement>('.caps-head');
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-caps-card]'));
+    const images = Array.from(section.querySelectorAll<HTMLElement>('[data-caps-parallax]'));
+    let frame = 0;
+
+    const paint = () => {
+      frame = 0;
+      const height = window.innerHeight;
+      const box = section.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > height) return;
+
+      for (const image of images) {
+        const rect = image.getBoundingClientRect();
+        const progress = (height - rect.top) / (height + rect.height);
+        // The image is 120% tall, so ±8% keeps every edge covered.
+        image.style.setProperty('--parallax', `${(0.5 - progress) * 16}%`);
+      }
+    };
+
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(paint);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+
+    const applyMotion = () => {
+      if (motion.matches) {
+        section.dataset.capsMode = 'live';
+        if (head) observer.observe(head);
+        cards.forEach((card) => observer.observe(card));
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        schedule();
+      } else {
+        delete section.dataset.capsMode;
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+        images.forEach((image) => image.style.removeProperty('--parallax'));
+      }
+    };
+
+    motion.addEventListener('change', applyMotion);
+    applyMotion();
+  }
+</script>
+
+<style>
+  .caps {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #e8e0d5;
+    color: #18201e;
+    padding-block: clamp(64px, 8vw, 130px);
+  }
+
+  /* Same field as 02 / OUR PHILOSOPHY, so the two sections share one surface. */
+  .caps-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(120% 78% at 50% 118%, #f3c49c 0%, #edd8c2 44%, #e8e0d5 80%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
+  }
+
+  .caps[data-glow='live'] .caps-glow {
+    background: #e8e0d5;
+  }
+
+  .caps-glow canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s linear;
+  }
+
+  .caps[data-glow='live'] canvas {
+    opacity: 1;
+  }
+
+  .caps-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .caps .eyebrow {
+    color: #454a45;
+  }
+
+  .caps :global(.text-link) {
+    color: #8f4009;
+  }
+
+  .caps :global(.text-link:hover) {
+    border-bottom-color: #8f4009;
+  }
+
+  .caps-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: clamp(40px, 5vw, 60px);
+  }
+
+  .caps-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+  }
+
+  .caps-title {
+    max-width: 43rem;
+    color: #18201e;
+    font-size: clamp(2.3rem, 4.3vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+
+  .caps-line {
+    display: block;
+    transform-origin: center top;
+  }
+
+  :global(html[lang='ar']) .caps-title {
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+
+  .caps-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(18px, 2vw, 30px);
+    align-items: start;
+  }
+
+  .caps-col {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 2vw, 30px);
+  }
+
+  .caps-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-height: 24.25rem;
+    padding: 1.25rem;
+    overflow: clip;
+    border: 1px solid rgb(24 32 30 / 8%);
+    border-radius: 10px;
+    background: #f7f2ea;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .caps-card.is-tall {
+    min-height: 32.5rem;
+  }
+
+  .caps-card-head {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .caps-card-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: #c5630c;
+  }
+
+  .caps-card-label {
+    font-family: var(--body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  :global(html[lang='ar']) .caps-card-label {
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+  }
+
+  .caps-card-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 22rem;
+    color: #444842;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .caps-card-arrow {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 1.25rem;
+    inset-inline-end: 1.25rem;
+    color: #8f4009;
+    font-size: 1.125rem;
+    transition: transform 0.25s cubic-bezier(0.17, 0.25, 0.3, 1);
+  }
+
+  .caps-card:hover .caps-card-arrow,
+  .caps-card:focus-visible .caps-card-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  .caps-card-visual {
+    position: absolute;
+    inset: 42% 0 0 0;
+    overflow: clip;
+  }
+
+  .caps-card-visual img {
+    position: absolute;
+    inset: -10% 0;
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+    transform: translate3d(0, var(--parallax, 0%), 0);
+  }
+
+  /* Keeps the copy on clean card colour and lets the photo start below it. The z-index is
+     required: the parallaxed image is composited, and paints above a static sibling. */
+  .caps-card-visual::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: linear-gradient(180deg, #f7f2ea 0%, rgb(247 242 234 / 0%) 45%);
+  }
+
+  .caps[data-caps-mode='live'] .caps-line,
+  .caps[data-caps-mode='live'] .caps-card {
+    opacity: 0;
+    transition:
+      opacity 1s cubic-bezier(0.17, 0.25, 0.3, 1),
+      transform 1s cubic-bezier(0.17, 0.25, 0.3, 1);
+  }
+
+  .caps[data-caps-mode='live'] .caps-line {
+    transform: scale(1.2);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  .caps[data-caps-mode='live'] .caps-card {
+    transform: scale(1.1);
+  }
+
+  .caps[data-caps-mode='live'] .caps-head.is-in .caps-line,
+  .caps[data-caps-mode='live'] .caps-card.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .caps[data-caps-mode='live'] .caps-line,
+    .caps[data-caps-mode='live'] .caps-card {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .caps-card,
+    .caps-card.is-tall {
+      min-height: 20rem;
+    }
+
+    .caps-card-visual {
+      inset-block-start: 46%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .caps-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .caps-col {
+      gap: clamp(18px, 4vw, 24px);
+    }
+
+    .caps-card,
+    .caps-card.is-tall {
+      min-height: 22rem;
+    }
+  }
+</style>

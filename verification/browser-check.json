@@ -44,6 +44,26 @@
     "pass": true
   },
   {
+    "test": "Header compacts when scrolling down",
+    "pass": true
+  },
+  {
+    "test": "Header restores when scrolling up",
+    "pass": true
+  },
+  {
+    "test": "Lenis starts on desktop and tags the document",
+    "pass": true
+  },
+  {
+    "test": "Lenis eases wheel scrolling",
+    "pass": true
+  },
+  {
+    "test": "Programmatic scroll jumps are not dragged back by Lenis",
+    "pass": true
+  },
+  {
     "test": "Marquee activates with JS",
     "pass": true
   },
@@ -111,6 +131,19 @@
   {
     "test": "Copy is split into staggered words with inactive slides hidden",
     "pass": true
+  },
+  {
+    "test": "Capabilities section renders six linked service cards",
+    "pass": true
+  },
+  {
+    "test": "Capabilities heading and cards reveal on scroll",
+    "pass": true
+  },
+  {
+    "test": "Capability imagery parallaxes with scroll",
+    "pass": true,
+    "detail": "5.867867216499897% -> 1.0440026356627339%"
   },
   {
     "test": "en 320px no horizontal overflow",
@@ -481,6 +514,26 @@
     "pass": true
   },
   {
+    "test": "Footer renders the cloned four-column structure",
+    "pass": true
+  },
+  {
+    "test": "Footer keeps the inset panel frame",
+    "pass": true
+  },
+  {
+    "test": "Footer glow layer is a soft warm radial stack",
+    "pass": true
+  },
+  {
+    "test": "Footer newsletter is a local stub that sends nothing",
+    "pass": true
+  },
+  {
+    "test": "Footer back-to-top link reaches the page top anchor",
+    "pass": true
+  },
+  {
     "test": "Mobile navigation opens",
     "pass": true
   },
@@ -501,19 +554,28 @@
     "pass": true
   },
   {
-    "test": "19 portfolio projects displayed",
+    "test": "Portfolio hero reproduces the reference page-header",
     "pass": true
   },
   {
-    "test": "Industry filter applies",
+    "test": "Portfolio hero runs the ASCII field above and below the title",
     "pass": true
   },
   {
-    "test": "Combined filter shows empty state when 0 match",
+    "test": "Portfolio grid lays 19 projects out three per row",
     "pass": true
   },
   {
-    "test": "Reset restores all 19 cards",
+    "test": "Category filter is a pill with per-category counts",
+    "pass": true
+  },
+  {
+    "test": "A category filters the grid",
+    "pass": true,
+    "detail": "14 visible"
+  },
+  {
+    "test": "The All category restores every project",
     "pass": true
   },
   {
@@ -529,7 +591,7 @@
     "pass": true
   },
   {
-    "test": "Reduced motion disables smooth scroll",
+    "test": "Reduced motion disables smooth scroll and keeps Lenis off",
     "pass": true
   },
   {
@@ -553,6 +615,14 @@
     "pass": true
   },
   {
+    "test": "Reduced motion shows the capabilities grid without reveal or parallax",
+    "pass": true
+  },
+  {
+    "test": "Reduced motion keeps the portfolio hero field static",
+    "pass": true
+  },
+  {
     "test": "axe-core 0 critical/serious on /en/",
     "pass": true
   },
@@ -570,6 +640,10 @@
   },
   {
     "test": "No-JS all 6 channel summaries readable",
+    "pass": true
+  },
+  {
+    "test": "No-JS capabilities grid stays readable",
     "pass": true
   },
   {

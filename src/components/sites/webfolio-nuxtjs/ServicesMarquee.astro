@@ -1,0 +1,51 @@
+---
+import type { Locale } from '../../../schemas/content.ts';
+import { localePath, tr } from '../../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const label = tr(locale, 'Let’s talk', 'لنتحدث');
+const repeat = Array.from({ length: 8 }, (_, index) => index);
+---
+
+<section class="call-marq section-padding o-hidden">
+  <div class="main-marq lrg sub-bg pt-20 pb-20">
+    <div class="slide-har st1">
+      {[0, 1].map(() => (
+        <div class="box">
+          {repeat.map(() => (
+            <div class="item">
+              <h4>
+                <span>{label}</span>
+                <span class="icon-img-50 ml-40">
+                  <img src="/sites/webfolio-nuxtjs/img/star.png" alt="" width="156" height="162" />
+                </span>
+              </h4>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <a class="overlay-link" href={localePath(locale, 'contact')} aria-label={label} />
+  </div>
+
+  <div class="main-marq bord-item pt-20 pb-20">
+    <div class="slide-har st2">
+      {[0, 1].map(() => (
+        <div class="box">
+          {repeat.map(() => (
+            <div class="item">
+              <h4>
+                <span>{label}</span>
+              </h4>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <a class="overlay-link" href={localePath(locale, 'contact')} aria-label={label} />
+  </div>
+</section>

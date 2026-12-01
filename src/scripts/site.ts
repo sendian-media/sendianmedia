@@ -86,52 +86,10 @@ for (const explorer of document.querySelectorAll<HTMLElement>('[data-explorer]')
   }
 }
 
-const filters = document.querySelector<HTMLElement>('[data-filters]');
-if (filters) {
-  const selects = [...filters.querySelectorAll<HTMLSelectElement>('select')];
-  const cards = [...document.querySelectorAll<HTMLElement>('[data-work] .project-card')];
-  const countEl = document.querySelector<HTMLElement>('[data-count]');
-  const emptyEl = document.querySelector<HTMLElement>('[data-empty]');
-
-  const apply = () => {
-    let visibleCount = 0;
-    for (const card of cards) {
-      const visible = selects.every((select) => {
-        if (!select.value) return true;
-        const key = select.dataset.filter;
-        if (key === 'discipline') {
-          return (card.dataset.discipline ?? '').split(' ').includes(select.value);
-        }
-        return key ? card.dataset[key] === select.value : true;
-      });
-      card.hidden = !visible;
-      if (visible) visibleCount++;
-    }
-    if (countEl) countEl.textContent = String(visibleCount);
-    if (emptyEl) emptyEl.hidden = visibleCount !== 0;
-  };
-
-  for (const select of selects) {
-    select.addEventListener('change', () => {
-      apply();
-      track('portfolio_filter', {
-        filter_type: select.dataset.filter,
-        filter_value: select.value,
-      });
-    });
-  }
-
-  filters.querySelector<HTMLButtonElement>('[data-reset]')?.addEventListener('click', () => {
-    for (const select of selects) select.value = '';
-    apply();
-  });
-}
-
-const demoForm = document.querySelector<HTMLFormElement>('[data-demo-form]');
-if (demoForm) {
+for (const demoForm of document.querySelectorAll<HTMLFormElement>('[data-demo-form]')) {
   demoForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const status = demoForm.querySelector<HTMLElement>('[data-demo-status]');
+    const status = demoForm.parentElement?.querySelector<HTMLElement>('[data-demo-status]');
     if (status) {
       status.textContent = isArabic
         ? 'تمت معاينة النموذج. لم يتم إرسال أو حفظ أي بيانات.'

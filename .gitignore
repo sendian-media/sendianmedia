@@ -14,3 +14,6 @@ studio/node_modules/
 project-documentation/
 .DS_Store
 __pycache__/
+
+# Reference-site captures kept locally for design comparison
+docs/design-references/

@@ -14,8 +14,8 @@ const rawServices: ServiceRecord[] = [
   },
   {
     id: 'web-design-development',
-    en: 'Web design & development',
-    ar: 'تصميم وتطوير المواقع',
+    en: 'Web development',
+    ar: 'تطوير المواقع',
     descriptionEn: 'Build a digital destination that earns trust and turns interest into action.',
     descriptionAr: 'نصمم وجهة رقمية تعزز الثقة وتحول الاهتمام إلى تفاعل.',
     outcomesEn: ['UX and information architecture', 'Bilingual websites', 'E-commerce', 'Maintenance and optimization'],
@@ -36,8 +36,8 @@ const rawServices: ServiceRecord[] = [
   },
   {
     id: 'advertising',
-    en: 'Advertising & campaigns',
-    ar: 'الدعاية والإعلان',
+    en: 'Advertising',
+    ar: 'الإعلان',
     descriptionEn: 'Reach the right people with relevant creative and purposeful campaigns.',
     descriptionAr: 'نصل إلى الجمهور المناسب بحملات إبداعية مدروسة.',
     outcomesEn: ['Campaign concepts', 'Creative production', 'Paid media management', 'Reporting'],

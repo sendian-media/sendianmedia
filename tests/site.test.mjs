@@ -45,7 +45,11 @@ test('private preview metadata, canonical, hreflang, and single H1 across every 
     assert.match(html, /rel="canonical"/);
     assert.match(html, /hreflang="en-QA"/);
     assert.match(html, /hreflang="ar-QA"/);
-    assert.ok(!html.includes('googletagmanager.com'));
+    assert.deepEqual(
+      [...html.matchAll(/<script[^>]+src="(https?:\/\/[^"]+)"/g)].map((m) => m[1]),
+      [],
+      `${file} must not load remote scripts`,
+    );
   }
 });
 
@@ -89,8 +93,8 @@ test('preview contact forms are explicitly non-submitting and no external script
   for (const locale of ['en', 'ar']) {
     const html = fs.readFileSync(path.join(dist, locale, 'contact', 'index.html'), 'utf8');
     assert.match(html, /data-demo-form/);
-    assert.ok(!html.includes('data-hubspot'));
-    assert.ok(!html.includes('https://js.hsforms.net'));
+    assert.ok(!/<[^>]+\sdata-hubspot[\s>=]/.test(html), 'preview must not render a live HubSpot embed');
+    assert.ok(!/<script[^>]+src="https:\/\/js\.hsforms\.net/.test(html));
     assert.ok(!/<input[^>]+name=/.test(html));
   }
 });

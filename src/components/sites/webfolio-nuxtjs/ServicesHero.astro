@@ -1,0 +1,26 @@
+---
+import type { Locale } from '../../../schemas/content.ts';
+import { tr } from '../../../lib/localization/index.ts';
+import AsciiBackdrop from '../../shared/AsciiBackdrop.astro';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<header class="page-header section-padding valign">
+  <AsciiBackdrop />
+  <div class="container pt-80">
+    <div class="row">
+      <div class="col-12">
+        <div class="text-center">
+          <h1 class="text-u ls1">
+            {tr(locale, 'Our', 'خدمات')} <span class="fw-200">{tr(locale, 'Services', 'سنديان')}</span>
+          </h1>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

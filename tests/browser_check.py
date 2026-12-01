@@ -122,6 +122,49 @@ def run() -> None:
             check("Pointer drag scrolls the slider", slider.evaluate('(el) => Math.abs(el.scrollLeft)') > 100)
             check("Parallax shifts card artwork", page.locator('.work-media img').nth(1).evaluate('(img) => img.style.transform !== ""'))
 
+            # Compact header: shrinks and fades on scroll down, restores on scroll up
+            page.evaluate('window.scrollTo({top: 0, behavior: "instant"})')
+            page.wait_for_timeout(300)
+            page.mouse.move(700, 400)
+            page.mouse.wheel(0, 900)
+            page.wait_for_timeout(900)
+            check(
+                "Header compacts when scrolling down",
+                page.locator('.site-header').get_attribute('data-compact') is not None
+                and page.locator('.header-surface').evaluate('(el) => el.getBoundingClientRect().height < 70')
+                and float(page.locator('.header-surface').evaluate('(el) => getComputedStyle(el).opacity')) < 0.6,
+            )
+            page.mouse.wheel(0, -300)
+            page.wait_for_timeout(900)
+            check(
+                "Header restores when scrolling up",
+                page.locator('.site-header').get_attribute('data-compact') is None
+                and page.locator('.header-surface').evaluate('(el) => el.getBoundingClientRect().height === 96'),
+            )
+            page.evaluate('window.scrollTo({top: 0, behavior: "instant"})')
+            page.wait_for_timeout(600)
+
+            # Lenis smooth scrolling (configured like the reference site)
+            page.goto(f"{BASE}/en/", wait_until="networkidle")
+            page.wait_for_function('() => document.documentElement.dataset.smooth === "on"', timeout=8000)
+            check(
+                "Lenis starts on desktop and tags the document",
+                page.evaluate('document.documentElement.classList.contains("lenis")'),
+            )
+            page.mouse.move(700, 500)
+            page.mouse.wheel(0, 600)
+            page.wait_for_timeout(120)
+            mid = page.evaluate('scrollY')
+            page.wait_for_timeout(600)
+            settled = page.evaluate('scrollY')
+            check("Lenis eases wheel scrolling", settled > mid > 0)
+            page.evaluate('window.scrollTo({top: 3000, behavior: "instant"})')
+            page.wait_for_timeout(400)
+            check(
+                "Programmatic scroll jumps are not dragged back by Lenis",
+                abs(page.evaluate('scrollY') - 3000) <= 2,
+            )
+
             # Scroll-reactive marquee (fresh load: the velocity accumulator must not
             # inherit momentum from the slider block's scroll jumps)
             page.goto(f"{BASE}/en/", wait_until="networkidle")
@@ -220,6 +263,42 @@ def run() -> None:
                 .first.evaluate('(el) => getComputedStyle(el).opacity') == '0',
             )
 
+            # Capabilities grid: light surface, scroll reveal, parallax
+            page.locator('.caps-head').scroll_into_view_if_needed()
+            page.wait_for_function(
+                '() => document.querySelector(".caps-head").classList.contains("is-in")'
+                ' && Number(getComputedStyle(document.querySelector(".caps-line")).opacity) > 0.9',
+                timeout=8000,
+            )
+            check(
+                "Capabilities section renders six linked service cards",
+                page.locator('[data-caps-card]').count() == 6
+                and page.locator('[data-caps-card][href*="/services/"]').count() == 6,
+            )
+            check(
+                "Capabilities heading and cards reveal on scroll",
+                page.locator('.caps-head').evaluate('(el) => el.classList.contains("is-in")')
+                and page.locator('.caps-line').first.evaluate(
+                    '(el) => Number(getComputedStyle(el).opacity) > 0.9'
+                )
+                and page.locator('[data-caps-card]').first.evaluate(
+                    '(el) => el.classList.contains("is-in")'
+                ),
+            )
+            parallax_before = page.locator('[data-caps-parallax]').first.evaluate(
+                '(el) => el.style.getPropertyValue("--parallax")'
+            )
+            page.evaluate('window.scrollBy({top: 400, behavior: "instant"})')
+            page.wait_for_timeout(300)
+            parallax_after = page.locator('[data-caps-parallax]').first.evaluate(
+                '(el) => el.style.getPropertyValue("--parallax")'
+            )
+            check(
+                "Capability imagery parallaxes with scroll",
+                parallax_before != "" and parallax_before != parallax_after,
+                f"{parallax_before} -> {parallax_after}",
+            )
+
             # 2. Responsive widths across EN & AR
             for width in (320, 375, 390, 768, 1024, 1440):
                 for locale in ("en", "ar"):
@@ -313,6 +392,41 @@ def run() -> None:
                 and page.locator('.philosophy-glow').evaluate('(el) => Number(getComputedStyle(el).zIndex) < Number(getComputedStyle(document.querySelector(".philosophy-inner")).zIndex)'),
             )
 
+            # Cloned footer: inset panel, glow, newsletter stub, back-to-top
+            page.locator('footer').scroll_into_view_if_needed()
+            page.wait_for_timeout(300)
+            check(
+                "Footer renders the cloned four-column structure",
+                page.locator('.footer-grid > .footer-col').count() == 3
+                and page.locator('.footer-brand').count() == 1
+                and page.locator('.footer-title').count() == 3,
+            )
+            check(
+                "Footer keeps the inset panel frame",
+                page.locator('.footer-panel').evaluate(
+                    '(el) => getComputedStyle(el).right === "40px" && getComputedStyle(el).bottom === "40px"'
+                ),
+            )
+            check(
+                "Footer glow layer is a soft warm radial stack",
+                page.locator('.footer-glow').evaluate(
+                    '(el) => { const s = getComputedStyle(el); return s.backgroundImage.split("radial-gradient").length - 1 >= 2 && s.filter !== "none"; }'
+                ),
+            )
+            page.evaluate(
+                """() => { const i = document.querySelector('.footer-subscribe input'); i.value = 'reader@example.invalid'; document.querySelector('.footer-subscribe').requestSubmit(); }"""
+            )
+            page.wait_for_timeout(150)
+            check(
+                "Footer newsletter is a local stub that sends nothing",
+                "No data was sent" in page.locator('.footer-status').inner_text() and page.url.endswith('/en/'),
+            )
+            check(
+                "Footer back-to-top link reaches the page top anchor",
+                page.locator('.footer-socials a[href="#top"]').count() == 1
+                and page.locator('#top').count() == 1,
+            )
+
             # 3. Mobile navigation & Escape close
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(f"{BASE}/en/", wait_until="networkidle")
@@ -335,15 +449,66 @@ def run() -> None:
             page.wait_for_load_state("networkidle")
             check("Service detail page navigates cleanly", "/en/services/branding/" in page.url)
 
-            # 6. Portfolio filters, reset & case page
+            # 6. Portfolio: reference page-header, three-column grid, category filter
             page.goto(f"{BASE}/en/work/", wait_until="networkidle")
-            check("19 portfolio projects displayed", page.locator("[data-count]").inner_text() == "19")
-            page.locator('[data-filter="industry"]').select_option("Technology")
-            check("Industry filter applies", page.locator("[data-count]").inner_text() == "2")
-            page.locator('[data-filter="discipline"]').select_option("ecommerce")
-            check("Combined filter shows empty state when 0 match", page.locator("[data-empty]").is_visible())
-            page.locator("[data-reset]").click()
-            check("Reset restores all 19 cards", page.locator("[data-count]").inner_text() == "19")
+            page.wait_for_timeout(300)
+            check(
+                "Portfolio hero reproduces the reference page-header",
+                page.locator(".ref-h1").count() == 1
+                and page.locator(".ref-h1").evaluate(
+                    '''(el) => {
+                        const s = getComputedStyle(el);
+                        const span = getComputedStyle(el.querySelector("span"));
+                        return s.fontSize === "80px" && s.fontWeight === "600"
+                            && s.textTransform === "uppercase" && s.letterSpacing === "1px"
+                            && span.fontWeight === "200";
+                    }'''
+                ),
+            )
+            check(
+                "Portfolio hero runs the ASCII field above and below the title",
+                page.locator("[data-ascii-field]").count() == 2
+                and page.locator("[data-ascii-field]").first.get_attribute("data-glow") == "live"
+                and page.locator("[data-ascii-canvas]")
+                .first.evaluate("(c) => c.width > 0 && c.height > 0")
+                and "linear-gradient"
+                in page.locator("[data-ascii-field]")
+                .first.evaluate("(el) => getComputedStyle(el).maskImage"),
+            )
+            check(
+                "Portfolio grid lays 19 projects out three per row",
+                page.locator("[data-work-index] .ref-items").count() == 19
+                and page.locator("[data-work-index] .ref-items").nth(2).evaluate(
+                    '(el) => Math.round(el.getBoundingClientRect().top)'
+                )
+                == page.locator("[data-work-index] .ref-items").nth(0).evaluate(
+                    '(el) => Math.round(el.getBoundingClientRect().top)'
+                ),
+            )
+            check(
+                "Category filter is a pill with per-category counts",
+                page.locator(".ref-filter button").count() >= 4
+                and page.locator(".ref-filter").evaluate(
+                    '(el) => getComputedStyle(el).borderRadius === "30px"'
+                )
+                and page.locator(".ref-filter button").first.get_attribute("data-count") == "19"
+                and page.locator(".ref-filter button").first.get_attribute("aria-pressed") == "true",
+            )
+            page.locator(".ref-filter button").nth(1).click()
+            filtered = page.locator("[data-work-index] .ref-items:visible").count()
+            check(
+                "A category filters the grid",
+                0 < filtered < 19
+                and page.locator(".ref-filter button").nth(1).get_attribute("aria-pressed") == "true"
+                and page.locator("[data-work-count]").inner_text() == str(filtered),
+                f"{filtered} visible",
+            )
+            page.locator(".ref-filter button").first.click()
+            check(
+                "The All category restores every project",
+                page.locator("[data-work-index] .ref-items:visible").count() == 19
+                and page.locator("[data-work-count]").inner_text() == "19",
+            )
 
             page.goto(f"{BASE}/en/work/sendian-group/", wait_until="networkidle")
             check("Case study page has demo badge in preview", page.locator(".demo-tag").count() >= 1)
@@ -356,7 +521,7 @@ def run() -> None:
 
             # 8. Simulated contact flow
             page.goto(f"{BASE}/en/contact/", wait_until="networkidle")
-            form = page.locator("[data-demo-form]")
+            form = page.locator(".form-box [data-demo-form]")
             form.locator("input").nth(0).fill("Test User")
             form.locator("input").nth(1).fill("Test Company")
             form.locator("input").nth(2).fill("test@example.invalid")
@@ -365,14 +530,19 @@ def run() -> None:
             form.locator("button").click()
             check(
                 "Demo form confirms no submission",
-                "No data was sent" in page.locator("[data-demo-status]").inner_text(),
+                "No data was sent" in page.locator(".form-box [data-demo-status]").inner_text(),
             )
 
             # 9. Reduced motion
             page.emulate_media(reduced_motion="reduce")
             page.goto(f"{BASE}/en/", wait_until="networkidle")
             scroll_behavior = page.evaluate("getComputedStyle(document.documentElement).scrollBehavior")
-            check("Reduced motion disables smooth scroll", scroll_behavior == "auto")
+            check(
+                "Reduced motion disables smooth scroll and keeps Lenis off",
+                scroll_behavior == "auto"
+                and page.evaluate('document.documentElement.dataset.smooth === undefined')
+                and not page.evaluate('document.documentElement.classList.contains("lenis")'),
+            )
             page.wait_for_selector('[data-hero-model][data-state="ready"]', timeout=20000)
             check("Reduced motion starts the emblem paused", page.locator('[data-hero-model]').get_attribute('data-motion') == 'paused')
             draws = page.evaluate('window.modelDraws')
@@ -397,6 +567,23 @@ def run() -> None:
                 page.locator('[data-connect]').get_attribute('data-connect-mode') is None
                 and page.locator('.connect-list').is_visible()
                 and not page.locator('.connect-pinned').is_visible(),
+            )
+            page.evaluate('document.querySelector("#capabilities").scrollIntoView({behavior: "instant", block: "start"})')
+            page.wait_for_timeout(300)
+            check(
+                "Reduced motion shows the capabilities grid without reveal or parallax",
+                page.locator('[data-caps]').get_attribute('data-caps-mode') is None
+                and page.locator('[data-caps-card]').first.is_visible()
+                and page.locator('[data-caps-parallax]').first.evaluate('(el) => el.style.transform === ""'),
+            )
+            page.goto(f"{BASE}/en/work/", wait_until="networkidle")
+            page.wait_for_timeout(400)
+            check(
+                "Reduced motion keeps the portfolio hero field static",
+                page.locator("[data-ascii-field]").first.get_attribute("data-glow") is None
+                and "radial-gradient"
+                in page.locator("[data-ascii-field]")
+                .first.evaluate("(el) => getComputedStyle(el).backgroundImage"),
             )
             page.emulate_media(reduced_motion="no-preference")
 
@@ -424,6 +611,12 @@ def run() -> None:
                 nojs_page.locator('.connect-list > li').count() == 6
                 and nojs_page.locator('.connect-list').is_visible()
                 and not nojs_page.locator('.connect-pinned').is_visible(),
+            )
+            check(
+                "No-JS capabilities grid stays readable",
+                nojs_page.locator('[data-caps-card]').count() == 6
+                and nojs_page.locator('[data-caps]').get_attribute('data-caps-mode') is None
+                and nojs_page.locator('[data-caps-card]').first.is_visible(),
             )
             check("No-JS navigation visible", nojs_page.locator("#navigation").is_visible())
             check("No-JS emblem fallback remains visible without dead controls", nojs_page.locator('.model-fallback').is_visible() and nojs_page.locator('.model-canvas').is_hidden())

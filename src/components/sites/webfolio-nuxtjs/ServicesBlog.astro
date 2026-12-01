@@ -1,0 +1,91 @@
+---
+import type { ArticleRecord, Locale } from '../../../schemas/content.ts';
+import { localePath, tr } from '../../../lib/localization/index.ts';
+import { sanitizeExternalUrl } from '../../../lib/integrations/sanity.ts';
+
+export interface Props {
+  locale: Locale;
+  articles: ArticleRecord[];
+}
+
+const { locale, articles } = Astro.props;
+---
+
+<section class="blog style2 section-padding" data-wfs-blog>
+  <div class="container">
+    <div class="sec-head mb-80">
+      <div class="d-flex align-items-center">
+        <div>
+          <span class="sub-title main-color mb-5">{tr(locale, 'Our Blogs', 'رؤانا')}</span>
+          <h3 class="fw-600 fz-50 text-u d-rotate">
+            <span class="rotate-text">
+              {tr(locale, 'Latest', 'أحدث')} <span class="fw-200">{tr(locale, 'News.', 'الرؤى.')}</span>
+            </span>
+          </h3>
+        </div>
+        <div class="ml-auto vi-more">
+          <a class="butn" href={localePath(locale, 'insights')}>
+            {tr(locale, 'View All', 'عرض الكل')}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      {articles.map((article) => {
+        const safeHero = article.heroUrl ? sanitizeExternalUrl(article.heroUrl) : '';
+        const imgSrc = safeHero || `/assets/${article.imageId ?? 'website'}.svg`;
+        const href = localePath(locale, `insights/${article.slug}`);
+        return (
+          <div class="col-lg-4">
+            <div class="item">
+              <div class="info sub-title d-flex align-items-center mb-20">
+                <div>
+                  <a href={href}>{`${tr(locale, 'By', 'بواسطة')} : ${article.author}`}</a>
+                </div>
+                <div class="ml-30">
+                  <a href={href}>{article.date.slice(0, 10)}</a>
+                </div>
+              </div>
+              <div class="img fit-img">
+                {/* Duplicate of the title link; hidden from AT so the card has one name. */}
+                <a href={href} aria-hidden="true" tabindex="-1">
+                  <img
+                    src={imgSrc}
+                    alt={safeHero ? (article.heroAlt ?? '') : ''}
+                    width="1200"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              </div>
+              <div class="cont pt-30">
+                <h5>
+                  <a href={href}>{article.title}</a>
+                </h5>
+                <a href={href} class="butn-crev d-flex align-items-center mt-30">
+                  <span class="hover-this">
+                    <span class="circle hover-anim" aria-hidden="true">
+                      ↗
+                    </span>
+                  </span>
+                  <span class="text">{tr(locale, 'Read more', 'اقرأ المزيد')}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { revealOnScroll } from '../../../scripts/webfolio-reveal.ts';
+
+  const blog = document.querySelector<HTMLElement>('[data-wfs-blog]');
+  const heading = blog?.querySelector<HTMLElement>('.d-rotate');
+
+  if (heading) revealOnScroll([heading], (element) => element.classList.add('animated'));
+</script>

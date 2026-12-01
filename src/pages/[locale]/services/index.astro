@@ -1,18 +1,25 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import type { Locale } from '../../../schemas/content.ts';
-import { services } from '../../../content/services.ts';
 import { LOCALES, tr } from '../../../lib/localization/index.ts';
 import { getSiteRuntime } from '../../../lib/site-runtime.ts';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ServiceRow from '../../../components/services/ServiceRow.astro';
-import ContactCta from '../../../components/shared/ContactCta.astro';
-import PageHeader from '../../../components/shared/PageHeader.astro';
+import ServicesHero from '../../../components/sites/webfolio-nuxtjs/ServicesHero.astro';
+import ServicesIntro from '../../../components/sites/webfolio-nuxtjs/ServicesIntro.astro';
+import ServicesWhy from '../../../components/sites/webfolio-nuxtjs/ServicesWhy.astro';
+import ServicesBlog from '../../../components/sites/webfolio-nuxtjs/ServicesBlog.astro';
+import ServicesMarquee from '../../../components/sites/webfolio-nuxtjs/ServicesMarquee.astro';
+import '../../../styles/sites/webfolio-services.css';
 
 export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
 
 const locale = Astro.params.locale as Locale;
-const { config, routes } = await getSiteRuntime();
+const { config, articles, routes } = await getSiteRuntime();
+const localArticles = articles
+  .filter(
+    (article) => article.locale === locale && (config.mode !== 'production' || article.sourceTier === 'production'),
+  )
+  .slice(0, 3);
 ---
 
 <BaseLayout
@@ -23,19 +30,11 @@ const { config, routes } = await getSiteRuntime();
   config={config}
   routes={routes}
 >
-  <PageHeader
-    eyebrow={`02 / ${tr(locale, 'CAPABILITIES', 'القدرات')}`}
-    title={tr(locale, 'Connected capabilities.', 'قدرات متكاملة.')}
-    description={tr(
-      locale,
-      'From the first idea to the channels that bring it to life.',
-      'من الفكرة الأولى إلى القنوات التي تحولها إلى واقع.',
-    )}
-  />
-  <section class="wrap section compact service-list">
-    {services.map((service, index) => (
-      <ServiceRow locale={locale} service={service} index={index} />
-    ))}
-  </section>
-  <ContactCta locale={locale} />
+  <div class="wfs">
+    <ServicesHero locale={locale} />
+    <ServicesIntro locale={locale} />
+    <ServicesWhy locale={locale} />
+    {localArticles.length > 0 && <ServicesBlog locale={locale} articles={localArticles} />}
+    <ServicesMarquee locale={locale} />
+  </div>
 </BaseLayout>

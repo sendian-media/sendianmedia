@@ -21,54 +21,69 @@ const other = oppositeLocale(locale);
 const isArabic = locale === 'ar';
 ---
 
-<header class="site-header wrap">
-  <a class="brand" href={localePath(locale)} aria-label="Sendian Media">
-    <img src="/assets/mark.svg" width="42" height="42" alt="" />
-    <span>
-      sendian <small>MEDIA</small>
-    </span>
-  </a>
-  <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>
-    {tr(locale, 'Menu', 'القائمة')} <span aria-hidden="true">☰</span>
-  </button>
-  <nav id="navigation" aria-label={tr(locale, 'Main navigation', 'القائمة الرئيسية')}>
-    {navItems.map((item) => {
-      const isCurrent = currentPath === item.path || currentPath.startsWith(`${item.path}/`);
-      const label = tr(locale, item.en, item.ar);
-      return (
-        <a href={localePath(locale, item.path)} aria-current={isCurrent ? 'page' : undefined}>
-          <span class="nav-roll">
-            <span>{label}</span>
-            <span aria-hidden="true">{label}</span>
-          </span>
-        </a>
-      );
-    })}
-    <a class="language" href={localePath(other, counterpartPath)} lang={other} hreflang={other}>
-      {isArabic ? 'EN' : 'العربية'}
+<header class="site-header wrap" id="top">
+  <div class="header-surface" aria-hidden="true"></div>
+  <div class="header-inner">
+    <a class="brand" href={localePath(locale)} aria-label="Sendian Media">
+      <img src="/assets/mark.svg" width="42" height="42" alt="" />
+      <span>
+        sendian <small>MEDIA</small>
+      </span>
     </a>
-    <ActionLink href={localePath(locale, 'contact')} label={tr(locale, 'Let’s talk', 'لنتحدث')} className="nav-cta" />
-  </nav>
+    <button class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>
+      {tr(locale, 'Menu', 'القائمة')} <span aria-hidden="true">☰</span>
+    </button>
+    <nav id="navigation" aria-label={tr(locale, 'Main navigation', 'القائمة الرئيسية')}>
+      {navItems.map((item) => {
+        const isCurrent = currentPath === item.path || currentPath.startsWith(`${item.path}/`);
+        const label = tr(locale, item.en, item.ar);
+        return (
+          <a href={localePath(locale, item.path)} aria-current={isCurrent ? 'page' : undefined}>
+            <span class="nav-roll">
+              <span>{label}</span>
+              <span aria-hidden="true">{label}</span>
+            </span>
+          </a>
+        );
+      })}
+      <a class="language" href={localePath(other, counterpartPath)} lang={other} hreflang={other}>
+        {isArabic ? 'EN' : 'العربية'}
+      </a>
+      <ActionLink href={localePath(locale, 'contact')} label={tr(locale, 'Let’s talk', 'لنتحدث')} className="nav-cta" />
+    </nav>
+  </div>
 </header>
 
 <script>
-  // The reference emblem slowly turns with page scroll; honor reduced-motion by leaving it static.
-  const icon = document.querySelector<HTMLElement>('.brand img');
-  if (icon && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let raf = 0;
+  // Compact header: scrolling down shrinks the bar to half size on a
+  // transparent surface; scrolling up restores it. Desktop only.
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    let last = window.scrollY;
+    let frame = 0;
     const update = () => {
-      raf = 0;
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.min(Math.max(window.scrollY / max, 0), 1);
-      icon.style.transform = `rotate(${(progress * 360).toFixed(2)}deg)`;
+      frame = 0;
+      const y = window.scrollY;
+      const delta = y - last;
+      last = y;
+      if (window.matchMedia('(max-width: 760px)').matches) {
+        header.removeAttribute('data-compact');
+        return;
+      }
+      if (y < 80) header.removeAttribute('data-compact');
+      else if (delta > 4) header.setAttribute('data-compact', '');
+      else if (delta < -4) header.removeAttribute('data-compact');
     };
     window.addEventListener(
       'scroll',
       () => {
-        if (!raf) raf = requestAnimationFrame(update);
+        if (!frame) frame = requestAnimationFrame(update);
       },
       { passive: true },
     );
+    window.addEventListener('resize', () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    });
     update();
   }
 </script>

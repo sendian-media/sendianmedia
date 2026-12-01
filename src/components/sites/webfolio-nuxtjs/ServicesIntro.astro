@@ -1,0 +1,86 @@
+---
+import type { Locale } from '../../../schemas/content.ts';
+import { services } from '../../../content/services.ts';
+import { localePath, tr } from '../../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+// The reference ships four abstract line icons; its eleven-card equivalent cycles the set.
+const icons = [1, 2, 3, 4, 5, 6];
+---
+
+<section class="services-modern section-padding" data-wfs-strip>
+  <div class="container">
+    <div class="sec-head mb-80">
+      <div class="row">
+        <div class="col-lg-4">
+          <h6 class="title-bord mb-30">{tr(locale, 'Our Services', 'خدماتنا')}</h6>
+        </div>
+        <div class="col-lg-8">
+          <div class="text">
+            <h4>
+              {tr(
+                locale,
+                'From the first idea to the channels that bring it to life, every service is built to work with the others rather than instead of them.',
+                'من الفكرة الأولى إلى القنوات التي تحولها إلى واقع، كل خدمة مبنية لتعمل مع غيرها لا بدلاً منها.',
+              )}
+            </h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="serv-boxs">
+    {services.map((service, index) => (
+      <div class:list={['item', { active: index % 4 === 0 }]} data-wfs-item>
+        <div class="icon-img-60">
+          <img
+            src={`/sites/webfolio-nuxtjs/icons/serv-${icons[index % icons.length]}.png`}
+            alt=""
+            width="512"
+            height="512"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div>
+          <div class="text mb-30">
+            <p>{tr(locale, service.descriptionEn, service.descriptionAr)}</p>
+          </div>
+          <div class="d-flex align-items-center">
+            <h6 class="sub-title">
+              <a href={localePath(locale, `services/${service.id}`)}>{tr(locale, service.en, service.ar)}</a>
+            </h6>
+            <span class="ml-auto fz-13">{String(index + 1).padStart(2, '0')}</span>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const strip = document.querySelector<HTMLElement>('[data-wfs-strip]');
+
+  if (strip) {
+    const items = [...strip.querySelectorAll<HTMLElement>('[data-wfs-item]')];
+    // One expanded card per visual row, as in the reference's single row of four.
+    const rowTop = (item: HTMLElement) => Math.round(item.getBoundingClientRect().top);
+
+    for (const item of items) {
+      item.addEventListener('click', (event) => {
+        // The title is a link to the service page; only the card body activates.
+        if ((event.target as HTMLElement | null)?.closest('a')) return;
+        const top = rowTop(item);
+        for (const other of items) {
+          if (rowTop(other) === top) other.classList.toggle('active', other === item);
+        }
+      });
+    }
+  }
+</script>

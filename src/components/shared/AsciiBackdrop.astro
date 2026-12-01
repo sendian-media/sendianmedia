@@ -1,0 +1,110 @@
+---
+/**
+ * Gradient-ASCII backdrop for dark page heroes.
+ *
+ * Two mirrored copies of the same WebGL field: the horizon shape only fills the sky
+ * above its horizon line, so a single instance left the area under the headline empty.
+ * Both fall back to a static ember bloom with no WebGL2, and neither mounts at all
+ * under prefers-reduced-motion.
+ */
+export interface Props {
+  /** Multiplier on the built-in 2.4s reveal. */
+  introSpeed?: number;
+  /** Mirrored second field under the copy. Off for heroes whose text runs to the bottom. */
+  ground?: boolean;
+}
+
+const { introSpeed = 3, ground = true } = Astro.props;
+---
+
+<div class="ascii-field ascii-field-sky" data-ascii-field data-intro-speed={introSpeed} aria-hidden="true">
+  <canvas data-ascii-canvas></canvas>
+</div>
+{ground && (
+  <div class="ascii-field ascii-field-ground" data-ascii-field aria-hidden="true">
+    <canvas data-ascii-canvas></canvas>
+  </div>
+)}
+
+<script>
+  const fields = Array.from(document.querySelectorAll<HTMLElement>('[data-ascii-field]'));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const introSpeed = Number(fields[0]?.dataset.introSpeed ?? 3);
+
+  const mountField = async (field: HTMLElement) => {
+    const canvas = field.querySelector<HTMLCanvasElement>('[data-ascii-canvas]');
+    if (!canvas) return;
+    const { mountGradientAscii } = await import('../../scripts/gradient-ascii.ts');
+    const dispose = mountGradientAscii(field, canvas, {
+      colors: ['#0b0d10', '#c5630c', '#e8a365'],
+      shape: 'horizon',
+      characters: ' =+xX0S8#@',
+      cellSize: 18,
+      density: 0.85,
+      glyphOpacity: 0.55,
+      gradientOpacity: 0.55,
+      glow: 0.35,
+      flicker: 0.35,
+      flow: 0.55,
+      grain: 0.08,
+      introSpeed,
+      lightMode: false,
+    });
+    // Without WebGL2 the hero keeps its static ember gradient.
+    field.dataset.glow = dispose ? 'live' : 'static';
+    if (!dispose) return;
+    canvas.addEventListener('contextlost', () => {
+      dispose();
+      field.dataset.glow = 'static';
+    });
+  };
+
+  if (fields.length > 0 && !reduceMotion.matches) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          void mountField(entry.target as HTMLElement);
+        }
+      },
+      { rootMargin: '150px' },
+    );
+    for (const field of fields) observer.observe(field);
+  }
+</script>
+
+<style>
+  .ascii-field {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 0;
+    /* Ember bloom on ink: the hero still reads as designed without WebGL2. */
+    background: radial-gradient(120% 90% at 50% 50%, #3a1f0c 0%, #150e08 45%, #060a0d 80%);
+  }
+
+  .ascii-field-sky {
+    top: 0;
+    height: 54%;
+    mask-image: linear-gradient(180deg, #000 0%, #000 46%, transparent 100%);
+  }
+
+  .ascii-field-ground {
+    bottom: 0;
+    height: 46%;
+    transform: scaleY(-1);
+    mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 100%);
+  }
+
+  .ascii-field canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.45s linear;
+  }
+
+  .ascii-field[data-glow='live'] canvas {
+    opacity: 1;
+  }
+</style>

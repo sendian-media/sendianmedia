@@ -28,6 +28,8 @@ export type GradientAsciiOptions = {
   scrambleRadius?: number;
   clickEffect?: 'wave' | 'burst' | 'none';
   intro?: boolean;
+  /** Multiplier on the intro reveal duration; 1 = the built-in length. */
+  introSpeed?: number;
   lightMode?: boolean;
   fontFamily?: string;
   dpr?: number;
@@ -485,6 +487,7 @@ const DEFAULTS = {
   scrambleRadius: 0.1,
   clickEffect: 'wave' as const,
   intro: true,
+  introSpeed: 1,
   lightMode: false,
   fontFamily: DEFAULT_FONT,
 };
@@ -514,6 +517,7 @@ const normalize = (options: GradientAsciiOptions) => {
     scrambleRadius: clamp(merged.scrambleRadius, 0.02, 0.4),
     clickEffect: CLICK_EFFECTS[merged.clickEffect] ?? 1,
     intro: merged.intro,
+    introSpeed: Math.max(0.1, merged.introSpeed ?? 1),
     lightMode: merged.lightMode,
     fontFamily: merged.fontFamily || DEFAULT_FONT,
     dpr: merged.dpr,
@@ -799,7 +803,7 @@ export function mountGradientAscii(
       time += dt * s.speed * 0.5;
       glyphTime += dt * Math.max(s.speed, 0.15);
     }
-    if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
+    if (introClock < 1) introClock = Math.min(1, introClock + (dt * s.introSpeed) / INTRO_SECONDS);
     grainClock += dt;
     if (!reduce && grainClock > 1 / 24) {
       grainClock = 0;

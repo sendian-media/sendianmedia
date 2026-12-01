@@ -1,5 +1,33 @@
 # Meridian-inspired Sendian homepage hero
 
+## 04 / CAPABILITIES: the feature-card grid
+
+Owner-directed clone of the reference's `g_feat_content_wrap` feature-card section onto the homepage's `04 / CAPABILITIES`, as a light surface reusing the `02 / OUR PHILOSOPHY` background. The six service rows that previously occupied the section became the six cards, so no capability copy was lost; `ServiceRow.astro` is no longer used on the homepage but still renders the services pages.
+
+Measured from the live source (`meridian-stage.webflow.shared.676eb4d71.min.css` and the custom module at `meridian-custom-code-trymeridian.vercel.app/main.js`):
+
+- Header: flex row, `align-items: flex-end`, `margin-bottom: 3.75rem`; heading max-width 43.125rem.
+- Grid: two explicit columns (`grid-template-columns: 1fr 1fr`, `gap: var(--size--gutter)`) with `row-gap: 3.75rem`; cards alternate a `24.25rem` and `32.5rem` minimum height per column.
+- Card: 10px radius, near-white surface, `padding: 1.25rem`, `overflow: clip`, header row of a 20px icon plus a mono uppercase label, copy capped at 16rem, and a visual filling the card absolutely behind the text.
+- Heading reveal: lines split at render time, each `from { scale: 1.2, opacity: 0 }`, 1s, `cubic-bezier(.17,.25,.3,1)`, `stagger: .09`, `transform-origin: center top`, trigger `top bottom`, play once.
+- Card reveal: `from { scale: 1.1, opacity: 0 }`, same easing, trigger `top bottom`.
+- Parallax: `r-parallax-speed` 1 → `y: -0.6 * 8rem`, scrubbed `top bottom` → `bottom top`.
+
+Implementation is vanilla JS plus CSS, no GSAP, ScrollTrigger, SplitText, or Swiper. The heading is authored as two explicit line spans (the reference's DOM ends up with explicit `.line` blocks too), each carrying `--i` for its 90ms stagger. One IntersectionObserver adds `is-in` to the head and each card; one rAF-throttled scroll listener writes `--parallax` for the card images.
+
+Deliberate deviations:
+
+- Sendian's light tokens on the philosophy surface (`#e8e0d5` paper, `#18201e` ink, `#f7f2ea` cards, `#8f4009` for the section link, which the site's `--accent` would have made unreadable on paper).
+- The background is the `02 / OUR PHILOSOPHY` gradient-ASCII field, mounted a second time with the same options; without WebGL2 both sections keep their static radial gradient.
+- Card visuals are Pexels photographs (see `public/licenses/pexels.md`) instead of the reference's proprietary product screenshots. They are reference-grade placeholders, not commissioned assets; two show third-party software interfaces and should be replaced before launch.
+- No icon set: a 6px brand dot marks each card header instead of six new stroke icons.
+- Card images are decorative (`alt=""`) because the card is a link whose text already names and describes the service.
+- The image fades into the card surface and parallaxes within a clipped box, rather than filling the card edge to edge, because the photographs are darker than the reference's product screenshots.
+
+Evidence: `capabilities-en-1440.png`, `capabilities-ar-1440.png`, `capabilities-en-390.png`, `capabilities-end-1440.png` (hand-off to the next section).
+
+Not replicated: the reference's chart draw-on, count-up, floating UI layers and tag pills (they depend on its product UI). Not checked: real-device scrolling, exact easing parity against reference frames.
+
 **Update:** the static circular SVG below describes the initial adaptation. It has now been replaced by a locally rendered procedural Three.js globe after deeper inspection and owner approval. See [HERO-RUNTIME-ANALYSIS.md](HERO-RUNTIME-ANALYSIS.md) for the full source breakdown and current implementation/verification. The original comparison captures remain historical evidence; `sendian-globe-desktop.png` and `sendian-globe-ar-mobile.png` show the updated globe.
 
 ## Authorized scope
@@ -46,7 +74,7 @@ The first test attempt lacked a compatible Playwright browser; Chromium was inst
 Preview (already running on loopback): http://127.0.0.1:4400/en/ and `/ar/`.
 Rebuild/restart: `npm run build && PORT=4400 npm run preview` (stop any existing server on that port first).
 
-**Header update (owner-requested extension):** `src/components/layout/SiteHeader.astro` and `src/styles/site.css` now also reproduce the reference's header design/animations with Sendian colors and fonts: a rounded pill nav container with a 1px `var(--orange)` border, hover/focus text-roll on menu links (dual stacked labels, 0.3s `cubic-bezier(.17,.25,.3,1)`, duplicate `aria-hidden`), a solid `var(--accent)` pill CTA, and the reference's scroll-scrubbed emblem rotation (0–360° over full page scroll via rAF-throttled listener, static under reduced motion). Existing nav items, bilingual language link, current-page accent, mobile menu toggle/Escape behavior, skip link, and axe checks unchanged. Verified: check/build/lint, 27 unit tests, 92 browser checks; hover roll, pill border, CTA fill, and rotating emblem observed in real-browser captures (`/tmp/sendian-nav-hover.png`). Not replicated: the reference's announcement banner (no Sendian announcement content exists), dropdown submenus (Sendian has none), and its Formular fonts.
+**Header update (owner-requested extension):** `src/components/layout/SiteHeader.astro` and `src/styles/site.css` now also reproduce the reference's header design/animations with Sendian colors and fonts: a rounded pill nav container with a 1px `var(--orange)` border, hover/focus text-roll on menu links (dual stacked labels, 0.3s `cubic-bezier(.17,.25,.3,1)`, duplicate `aria-hidden`), a solid `var(--accent)` pill CTA, and (initially) the reference's scroll-scrubbed emblem rotation, which the owner has since asked to remove — the mark in the header is static now. Existing nav items, bilingual language link, current-page accent, mobile menu toggle/Escape behavior, skip link, and axe checks unchanged. Verified: check/build/lint, 27 unit tests, 92 browser checks; hover roll, pill border, CTA fill, and rotating emblem observed in real-browser captures (`/tmp/sendian-nav-hover.png`). Not replicated: the reference's announcement banner (no Sendian announcement content exists), dropdown submenus (Sendian has none), and its Formular fonts.
 
 Not checked: Safari/Firefox, real-device or screen-reader testing. Private fixture content, mock enquiries, and non-indexable preview safeguards remain; no production readiness claim.
 

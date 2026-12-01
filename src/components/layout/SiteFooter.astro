@@ -1,4 +1,9 @@
 ---
+/**
+ * Footer cloned from webfolio-nuxtjs.vercel.app/home-main (owner-authorized).
+ * Structure, spacing, glass panel and glow follow the source; copy, links,
+ * fonts and palette are Sendian.
+ */
 import type { AppConfig } from '../../schemas/config.ts';
 import type { Locale } from '../../schemas/content.ts';
 import { localePath, tr } from '../../lib/localization/index.ts';
@@ -14,44 +19,468 @@ const { locale, config, navItems } = Astro.props;
 const year = new Date().getFullYear();
 const showAnalyticsSettings =
   config.mode === 'production' && config.analytics.ga4Enabled && Boolean(config.analytics.ga4MeasurementId);
+const telHref = config.contact.phone ? `tel:${config.contact.phone.replace(/[^+\d]/g, '')}` : '';
+const contactLinks = [
+  ...(config.contact.email
+    ? [{ href: `mailto:${config.contact.email}`, label: tr(locale, 'Email us', 'راسلنا') }]
+    : []),
+  {
+    href: localePath(locale, 'contact'),
+    label: tr(locale, 'Contact page', 'صفحة التواصل'),
+  },
+  { href: localePath(locale, 'work'), label: tr(locale, 'Selected work', 'أعمال مختارة') },
+  { href: '#top', label: tr(locale, 'Back to top', 'إلى الأعلى') },
+];
 ---
 
-<footer class="wrap footer">
-  <div class="footer-main">
-    <div>
-      <a class="brand" href={localePath(locale)}>
-        <img src="/assets/mark.svg" alt="" width="40" height="40" />
-        <span>
-          sendian <small>MEDIA</small>
-        </span>
-      </a>
-      <p>{tr(locale, 'One idea. Every medium.', 'فكرة واحدة. عبر كل الوسائط.')}</p>
-      <p class="muted">{tr(locale, 'Qatar', 'قطر')}</p>
+<footer class="site-footer">
+  <div class="footer-glow" aria-hidden="true"></div>
+  <div class="footer-panel" aria-hidden="true"></div>
+
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href={localePath(locale)}>
+          <img src="/assets/mark.svg" alt="" width="40" height="40" />
+          <span>
+            sendian <small>MEDIA</small>
+          </span>
+        </a>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-title">{tr(locale, 'Contact', 'تواصل')}</h2>
+        <p class="footer-contact">{tr(locale, 'Doha, Qatar', 'الدوحة، قطر')}</p>
+        {config.contact.email && (
+          <p class="footer-contact">
+            <a class="footer-email" href={`mailto:${config.contact.email}`}>
+              {config.contact.email}
+            </a>
+          </p>
+        )}
+        {config.contact.phone && (
+          <p class="footer-contact">
+            <a class="footer-phone" href={telHref}>
+              {config.contact.phone}
+            </a>
+          </p>
+        )}
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-title">{tr(locale, 'Useful links', 'روابط مفيدة')}</h2>
+        <ul class="footer-links">
+          {navItems.map((item) => (
+            <li>
+              <a href={localePath(locale, item.path)}>{tr(locale, item.en, item.ar)}</a>
+            </li>
+          ))}
+          <li>
+            <a href={localePath(locale, 'contact')}>{tr(locale, 'Contact', 'تواصل')}</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-title">{tr(locale, 'Newsletter', 'النشرة البريدية')}</h2>
+        <form class="footer-subscribe" data-demo-form>
+          <label class="visually-hidden" for="footer-email">
+            {tr(locale, 'Email address', 'البريد الإلكتروني')}
+          </label>
+          <input
+            id="footer-email"
+            type="email"
+            autocomplete="email"
+            placeholder={tr(locale, 'Your email', 'بريدك الإلكتروني')}
+            required
+          />
+          <button type="submit" aria-label={tr(locale, 'Subscribe', 'اشترك')}>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 12h15M13 6l6 6-6 6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+        </form>
+        <p class="footer-status" role="status" data-demo-status></p>
+
+        <ul class="footer-socials">
+          {contactLinks.map((link) => (
+            <li>
+              <a href={link.href} aria-label={link.label}>
+                {link.href.startsWith('mailto:') && (
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.5" />
+                    <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                )}
+                {link.href.startsWith('tel:') && (
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                )}
+                {link.href.includes('/contact/') && (
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                )}
+                {link.href.includes('/work/') && (
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+                    <rect x="13" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+                    <rect x="3" y="14" width="8" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+                    <rect x="13" y="14" width="8" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                )}
+                {link.href === '#top' && (
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 19V5M6 11l6-6 6 6"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
-    <div class="footer-links">
-      {navItems.map((item) => (
-        <a href={localePath(locale, item.path)}>{tr(locale, item.en, item.ar)}</a>
-      ))}
-      <a href={localePath(locale, 'contact')}>{tr(locale, 'Contact', 'تواصل')}</a>
-    </div>
-    <div>
-      {config.contact.email && (
-        <p>
-          <a href={`mailto:${config.contact.email}`}>{config.contact.email}</a>
-        </p>
-      )}
-      <a href={localePath(locale, 'privacy')}>{tr(locale, 'Privacy', 'الخصوصية')}</a>
+
+    <div class="footer-legal">
+      <p>
+        © {year} {config.legal.legalName || 'Sendian Media'}
+        <span aria-hidden="true">·</span>
+        <a href={localePath(locale, 'privacy')}>{tr(locale, 'Privacy', 'الخصوصية')}</a>
+      </p>
       {showAnalyticsSettings && (
-        <button type="button" data-consent-settings class="text-link">
+        <button type="button" data-consent-settings class="footer-consent">
           {tr(locale, 'Analytics preferences', 'تفضيلات التحليلات')}
         </button>
       )}
     </div>
   </div>
-  <div class="footer-bottom">
-    <span>
-      © {year} {config.legal.legalName || 'Sendian Media'}
-    </span>
-    <span>{tr(locale, 'DESIGN WITH INTENT.', 'تصميم له هدف.')}</span>
-  </div>
 </footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: var(--ink);
+    color: var(--fg);
+    font-family: var(--body);
+  }
+
+  /* Glow: soft warm blob, blurred by the glass panel in front of it. */
+  .footer-glow {
+    position: absolute;
+    bottom: -80px;
+    inset-inline-end: -40px;
+    width: 600px;
+    height: 520px;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(closest-side circle at 50% 44%, rgb(197 99 12 / 62%) 0%, rgb(197 99 12 / 0%) 100%),
+      radial-gradient(closest-side circle at 58% 62%, rgb(232 163 101 / 42%) 0%, rgb(232 163 101 / 0%) 100%),
+      radial-gradient(closest-side circle at 46% 30%, rgb(240 192 141 / 26%) 0%, rgb(240 192 141 / 0%) 100%);
+    filter: blur(60px);
+  }
+
+  /* The source's inset frame. Its backdrop-filter is dropped here: it clipped
+     the glow at the panel edge instead of softening it. */
+  .footer-panel {
+    position: absolute;
+    inset: 0 40px 40px;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgb(255 255 255 / 1.5%), transparent 70%);
+    border-inline: 1px solid rgb(255 255 255 / 4%);
+  }
+
+  .footer-inner {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 1600px);
+    margin-inline: auto;
+    padding: 40px var(--gutter);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 4fr 2fr 3fr;
+    gap: 24px;
+  }
+
+  .footer-brand .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    font: 700 28px/0.87 var(--heading);
+    letter-spacing: -0.07em;
+    direction: ltr;
+  }
+
+  .footer-brand .brand img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .footer-brand .brand small {
+    display: block;
+    font: 500 10px/1.2 var(--body);
+    letter-spacing: 0.28em;
+    margin-top: 6px;
+  }
+
+  .footer-title {
+    margin-bottom: 30px;
+    font-family: var(--body);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  html[lang='ar'] .footer-title {
+    letter-spacing: 0;
+    font-size: 15px;
+  }
+
+  .footer-contact {
+    margin-bottom: 14px;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--muted);
+    max-width: 26ch;
+  }
+
+  .footer-contact:last-child {
+    margin-bottom: 0;
+  }
+
+  .footer-email {
+    color: var(--fg);
+  }
+
+  .footer-phone {
+    font-size: 22px;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .footer-email:hover,
+  .footer-links a:hover,
+  .footer-legal a:hover {
+    color: var(--accent);
+  }
+
+  .footer-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .footer-links li {
+    margin-bottom: 15px;
+  }
+
+  .footer-links a {
+    color: rgb(241 238 232 / 70%);
+    transition: color 0.2s;
+  }
+
+  .footer-subscribe {
+    position: relative;
+  }
+
+  .footer-subscribe input {
+    width: 100%;
+    padding: 15px 36px 15px 0;
+    border: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 0;
+    background: transparent;
+    color: var(--fg);
+    font-size: 16px;
+  }
+
+  .footer-subscribe input::placeholder {
+    color: var(--muted);
+  }
+
+  .footer-subscribe input:focus {
+    border-bottom-color: rgb(255 255 255 / 50%);
+  }
+
+  .footer-subscribe button {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 0;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+  }
+
+  .footer-subscribe svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  html[lang='ar'] .footer-subscribe svg {
+    transform: scaleX(-1);
+  }
+
+  .footer-status {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .footer-status:empty {
+    display: none;
+  }
+
+  .footer-socials {
+    display: flex;
+    gap: 10px;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-socials a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 50%;
+    color: var(--fg);
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+
+  .footer-socials a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .footer-socials svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 80px;
+    padding-block: 30px;
+    border-top: 1px solid rgb(255 255 255 / 14%);
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .footer-legal a {
+    color: var(--fg);
+  }
+
+  .footer-legal p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .footer-consent {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .footer-consent:hover {
+    color: var(--accent);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1050px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 50px 24px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .footer-panel {
+      inset: 0 20px 20px;
+    }
+
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 50px;
+    }
+
+    .footer-contact {
+      font-size: 18px;
+    }
+
+    .footer-phone {
+      font-size: 20px;
+    }
+
+    .footer-legal {
+      margin-top: 50px;
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+</style>

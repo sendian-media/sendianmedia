@@ -1,0 +1,909 @@
+/* Replica of webfolio-nuxtjs /page-services (Ravo theme).
+   Every value below is measured from the live page at 1440px and 390px.
+   Scope: everything lives under .wfs so nothing leaks into Sendian's global styles. */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url('/sites/webfolio-nuxtjs/fonts/plus-jakarta-sans-200.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/sites/webfolio-nuxtjs/fonts/plus-jakarta-sans-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/sites/webfolio-nuxtjs/fonts/plus-jakarta-sans-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/sites/webfolio-nuxtjs/fonts/plus-jakarta-sans-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/sites/webfolio-nuxtjs/fonts/plus-jakarta-sans-700.woff2') format('woff2');
+}
+
+.wfs {
+  background: #0f0f0f;
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+html[lang='ar'] .wfs {
+  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif;
+}
+
+.wfs *,
+.wfs *::before,
+.wfs *::after {
+  box-sizing: border-box;
+}
+
+.wfs h1,
+.wfs h2,
+.wfs h3,
+.wfs h4,
+.wfs h5,
+.wfs h6 {
+  margin: 0;
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+.wfs h1 {
+  font-size: 70px;
+}
+
+.wfs h2 {
+  font-size: 50px;
+}
+
+.wfs h3 {
+  font-size: 40px;
+}
+
+.wfs h4 {
+  font-size: 32px;
+}
+
+.wfs h5 {
+  font-size: 25px;
+}
+
+.wfs h6 {
+  font-size: 20px;
+}
+
+.wfs p {
+  max-width: none;
+  margin: 0;
+}
+
+.wfs img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+}
+
+.wfs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- layout ---------- */
+
+.wfs .container {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 12px;
+}
+
+.wfs .row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: -12px;
+}
+
+.wfs .row > * {
+  padding-inline: 15px;
+  margin-top: 0;
+}
+
+.wfs .row.xlg-marg {
+  margin-inline: -50px;
+}
+
+.wfs .row.xlg-marg > * {
+  padding-inline: 50px;
+}
+
+.wfs .col-12 {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.wfs .col-lg-4,
+.wfs .col-lg-6,
+.wfs .col-lg-8 {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.wfs .col-lg-4 {
+  width: 33.3333%;
+}
+
+.wfs .col-lg-6 {
+  width: 50%;
+}
+
+.wfs .col-lg-8 {
+  width: 66.6667%;
+}
+
+.wfs .section-padding {
+  padding-block: 140px;
+}
+
+.wfs .text-center {
+  text-align: center;
+}
+
+.wfs .valign {
+  display: flex;
+  align-items: center;
+}
+
+.wfs .d-flex {
+  display: flex;
+}
+
+.wfs .align-items-center {
+  align-items: center;
+}
+
+.wfs .ml-auto {
+  margin-inline-start: auto;
+}
+
+.wfs .pt-80 {
+  padding-top: 80px;
+}
+
+.wfs .pt-20 {
+  padding-top: 20px;
+}
+
+.wfs .pb-20 {
+  padding-bottom: 20px;
+}
+
+.wfs .pt-30 {
+  padding-top: 30px;
+}
+
+.wfs .mb-15 {
+  margin-bottom: 15px;
+}
+
+.wfs .mb-5 {
+  margin-bottom: 5px;
+}
+
+.wfs .ml-30 {
+  margin-inline-start: 30px;
+}
+
+.wfs .mb-20 {
+  margin-bottom: 20px;
+}
+
+.wfs .mb-30 {
+  margin-bottom: 30px;
+}
+
+.wfs .mb-50 {
+  margin-bottom: 50px;
+}
+
+.wfs .mb-80 {
+  margin-bottom: 80px;
+}
+
+.wfs .mt-30 {
+  margin-top: 30px;
+}
+
+.wfs .fw-200 {
+  font-weight: 200;
+}
+
+.wfs .fw-600 {
+  font-weight: 600;
+}
+
+.wfs .fz-13 {
+  font-size: 13px;
+}
+
+.wfs .fz-50 {
+  font-size: 50px;
+}
+
+.wfs .text-u {
+  text-transform: uppercase;
+}
+
+.wfs .ls1 {
+  letter-spacing: 1px;
+}
+
+.wfs .sub-title {
+  font-size: 14px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.wfs .main-color {
+  color: #fd5b38;
+}
+
+.wfs .icon-img-50 {
+  display: inline-block;
+  width: 50px;
+}
+
+.wfs .icon-img-60 {
+  width: 60px;
+}
+
+.wfs .ml-40 {
+  margin-inline-start: 40px;
+}
+
+/* ---------- page header ---------- */
+
+.wfs .page-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: clip;
+  padding-block: 140px;
+}
+
+.wfs .page-header::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 -2px 0;
+  /* Starting lower lets the backdrop's mirrored ground field stay visible. */
+  background: linear-gradient(transparent 52%, #0f0f0f);
+  pointer-events: none;
+}
+
+.wfs .page-header .container {
+  position: relative;
+  z-index: 2;
+}
+
+.wfs .page-header h1 {
+  font-size: 80px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ---------- services strip ---------- */
+
+.wfs .sec-head {
+  margin-bottom: 80px;
+}
+
+.wfs .sec-head .sub-title {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.wfs .title-bord {
+  display: block;
+  width: max-content;
+  margin-bottom: 30px;
+  padding: 10px 20px 10px 40px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: relative;
+}
+
+.wfs .title-bord::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fd5b38;
+  transform: translateY(-50%);
+}
+
+.wfs .sec-head h4 {
+  font-size: 32px;
+}
+
+.wfs .serv-boxs {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.wfs .serv-boxs .item {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  height: 450px;
+  margin-inline: 4px;
+  padding: 40px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  transition: all 0.4s;
+  cursor: pointer;
+}
+
+.wfs .serv-boxs .item.active {
+  flex-grow: 2.8;
+}
+
+.wfs .serv-boxs .item p {
+  font-size: 20px;
+  line-height: 1.8;
+  color: #c6c8c9;
+  text-indent: 15%;
+  opacity: 0;
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  transform: translateX(50px);
+  transition:
+    opacity 0.1s ease-out,
+    transform 0.4s ease-out,
+    clip-path 0.6s cubic-bezier(0.25, 0.59, 0.29, 0.96);
+}
+
+.wfs .serv-boxs .item.active p,
+.wfs .serv-boxs .item:focus-within p {
+  text-transform: uppercase;
+  opacity: 1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  transform: none;
+  transition-delay: 0.4s;
+}
+
+.wfs .serv-boxs .item h6 {
+  width: max-content;
+  padding: 10px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* ---------- intro accord ---------- */
+
+.wfs .intro-accord {
+  position: relative;
+}
+
+.wfs .intro-accord .img img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  /* The Sendian mark is the shape; the photograph shows through it. */
+  -webkit-mask: url('/assets/mark.svg') center / contain no-repeat;
+  mask: url('/assets/mark.svg') center / contain no-repeat;
+}
+
+/* Widen the accordion column to its full half of the grid. */
+.wfs .intro-accord .valign > div {
+  width: 100%;
+  max-width: 620px;
+}
+
+.wfs .intro-accord .sec-head {
+  margin-bottom: 50px;
+}
+
+.wfs .intro-accord .sec-head h3 {
+  font-size: 40px;
+}
+
+.wfs .accordion .item:first-child .title {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wfs .accordion .title {
+  position: relative;
+  padding: 25px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  list-style: none;
+}
+
+.wfs .accordion .title::-webkit-details-marker {
+  display: none;
+}
+
+.wfs .accordion .title h6 {
+  font-size: 20px;
+  line-height: 1.3;
+  padding-inline-end: 40px;
+}
+
+.wfs .accordion .ico {
+  position: absolute;
+  bottom: 30px;
+  right: 15px;
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.3s;
+}
+
+.wfs .accordion .ico::before {
+  content: '+';
+}
+
+.wfs .accordion .item[open] .ico {
+  transform: rotate(45deg);
+}
+
+.wfs .accordion details[open] .ico {
+  transform: rotate(45deg);
+}
+
+.wfs .accordion-info {
+  padding: 25px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wfs .accordion-info p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #c6c8c9;
+}
+
+.wfs .wow {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+.wfs .wow.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- blog ---------- */
+
+.wfs .blog .sec-head {
+  margin-bottom: 80px;
+}
+
+.wfs .blog .sec-head > .d-flex {
+  width: 100%;
+}
+
+.wfs .blog .sec-head h3 {
+  font-size: 50px;
+  text-transform: uppercase;
+}
+
+.wfs .d-rotate {
+  perspective: 1000px;
+}
+
+.wfs .d-rotate .rotate-text {
+  display: block;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0%;
+  transform: translate3d(0, 50px, -50px) rotateX(-45deg) scale(0.95);
+  opacity: 0;
+  transition: all 0.8s;
+  transition-delay: 0.5s;
+}
+
+.wfs .d-rotate.animated .rotate-text {
+  transform: translate3d(0, 0, 0) rotateX(0) scale(1);
+  opacity: 1;
+}
+
+.wfs .vi-more {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.wfs .vi-more .butn {
+  display: inline-block;
+  padding: 8px 18px;
+  border: 1px solid #fff;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.4s;
+}
+
+.wfs .vi-more .butn:hover {
+  background: #fff;
+  color: #000;
+}
+
+.wfs .blog .item {
+  padding: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wfs .blog .item .info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #c6c8c9;
+}
+
+.wfs .blog .item .info > * + * {
+  margin-inline-start: 30px;
+}
+
+.wfs .blog .item .info > * {
+  white-space: nowrap;
+}
+
+.wfs .blog .item .info > *:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wfs .blog .item .fit-img {
+  overflow: hidden;
+  height: 280px;
+}
+
+.wfs .blog .item .fit-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.wfs .blog .item .cont {
+  padding-top: 30px;
+}
+
+.wfs .blog .item .cont h5 {
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.wfs .butn-crev {
+  display: flex;
+  align-items: center;
+  margin-top: 30px;
+}
+
+.wfs .butn-crev .circle {
+  display: inline-block;
+  width: 55px;
+  height: 55px;
+  margin-inline-end: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 55px;
+  text-align: center;
+  transition: all 0.4s;
+}
+
+.wfs .butn-crev:hover .circle {
+  background: #fd5b38;
+  border-color: #fd5b38;
+  color: #0f0f0f;
+}
+
+/* ---------- marquee ---------- */
+
+.wfs .call-marq {
+  overflow: hidden;
+}
+
+.wfs .main-marq {
+  position: relative;
+}
+
+.wfs .main-marq.lrg .box .item h4 {
+  font-size: 5vw;
+}
+
+.wfs .main-marq .box {
+  display: flex;
+}
+
+.wfs .main-marq .box .item {
+  padding: 0 30px;
+}
+
+.wfs .main-marq .box .item h4 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.wfs .main-marq .slide-har {
+  display: flex;
+  position: relative;
+}
+
+.wfs .slide-har.st1 .box {
+  animation: wfs-slide-har 80s linear infinite;
+}
+
+.wfs .slide-har.st2 .box {
+  animation: wfs-slide-har-revers 80s linear infinite;
+}
+
+.wfs .call-marq .main-marq.sub-bg {
+  position: relative;
+  z-index: 2;
+  background: #121212;
+  transform: rotate(-5deg);
+}
+
+.wfs .call-marq .main-marq.bord-item {
+  transform: rotate(3deg);
+}
+
+.wfs .call-marq .main-marq.bord-item .item {
+  padding: 15px 50px;
+  margin: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 60px;
+}
+
+.wfs .call-marq .main-marq.bord-item .item h4 {
+  font-size: 50px;
+}
+
+.wfs .call-marq .overlay-link {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+@keyframes wfs-slide-har {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes wfs-slide-har-revers {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* ---------- RTL mirrors ---------- */
+
+[dir='rtl'] .wfs .title-bord {
+  padding: 10px 40px 10px 20px;
+}
+
+[dir='rtl'] .wfs .title-bord::after {
+  left: auto;
+  right: 15px;
+}
+
+[dir='rtl'] .wfs .accordion .ico {
+  right: auto;
+  left: 15px;
+}
+
+[dir='rtl'] .wfs .serv-boxs .item p {
+  text-indent: 15%;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 992px) {
+  .wfs h1 {
+    font-size: 50px;
+  }
+
+  .wfs .page-header h1 {
+    font-size: 60px;
+  }
+
+  .wfs h2 {
+    font-size: 40px;
+  }
+
+  .wfs h3 {
+    font-size: 30px;
+  }
+
+  .wfs h4 {
+    font-size: 28px;
+  }
+
+  .wfs h5 {
+    font-size: 23px;
+  }
+
+  .wfs .col-lg-4,
+  .wfs .col-lg-6,
+  .wfs .col-lg-8 {
+    width: 100%;
+  }
+
+  .wfs .row.xlg-marg {
+    margin-inline: -15px;
+  }
+
+  .wfs .row.xlg-marg > * {
+    padding-inline: 15px;
+  }
+
+  .wfs .serv-boxs {
+    display: block;
+  }
+
+  .wfs .serv-boxs .item {
+    width: 100%;
+    margin-inline: 4px;
+  }
+
+  .wfs .serv-boxs .item p {
+    opacity: 1;
+    clip-path: none;
+    transform: none;
+    text-indent: 0;
+  }
+
+  .wfs .blog .item {
+    margin-bottom: 50px;
+  }
+
+  .wfs .fz-50 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .wfs .section-padding {
+    padding-block: 100px;
+  }
+
+  .wfs .page-header {
+    padding-block: 100px;
+  }
+
+  .wfs .page-header h1 {
+    font-size: 35px;
+  }
+
+  .wfs h1 {
+    font-size: 40px;
+  }
+
+  .wfs h2 {
+    font-size: 34px;
+  }
+
+  .wfs h3 {
+    font-size: 22px;
+  }
+
+  .wfs h4 {
+    font-size: 20px;
+  }
+
+  .wfs h5 {
+    font-size: 18px;
+  }
+
+  .wfs h6 {
+    font-size: 18px;
+  }
+
+  .wfs .sec-head h3,
+  .wfs .intro-accord .sec-head h3 {
+    font-size: 22px;
+  }
+
+  .wfs .sec-head h4 {
+    font-size: 20px;
+  }
+
+  .wfs .blog .sec-head h3 {
+    font-size: 30px;
+  }
+
+  .wfs .call-marq .main-marq.bord-item .item h4 {
+    font-size: 20px;
+  }
+
+  .wfs .call-marq .icon-img-50 {
+    width: 30px;
+  }
+
+  .wfs .blog .sec-head {
+    display: block;
+  }
+
+  .wfs .vi-more {
+    margin-inline-start: 0;
+    margin-top: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wfs .slide-har.st1 .box,
+  .wfs .slide-har.st2 .box {
+    animation: none;
+  }
+
+  .wfs .wow,
+  .wfs .d-rotate .rotate-text {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

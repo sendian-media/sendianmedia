@@ -1,0 +1,70 @@
+---
+import type { Locale } from '../../../schemas/content.ts';
+import { processSteps } from '../../../content/process.ts';
+import { tr } from '../../../lib/localization/index.ts';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="intro-accord" data-wfs-why>
+  <div class="container ontop">
+    <div class="row xlg-marg">
+      <div class="col-lg-6">
+        <div class="img md-mb50">
+          <img
+            src="/sites/webfolio-nuxtjs/img/arw2.png"
+            alt=""
+            width="1000"
+            height="1000"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </div>
+      <div class="col-lg-6 valign">
+        <div>
+          <div class="sec-head mb-50">
+            <h6 class="sub-title main-color mb-15">{tr(locale, 'Why choose us?', 'لماذا نعمل معًا؟')}</h6>
+            <h3>
+              {tr(locale, 'From first question', 'من السؤال الأول')}
+              <br />
+              {tr(locale, 'to final measure.', 'إلى القياس النهائي.')}
+            </h3>
+          </div>
+          <div class="accordion bord">
+            {processSteps.map((step, index) => (
+              <div class:list={['item', { active: index === 0 }]} data-wfs-row>
+                <details open={index === 0}>
+                  <summary class="title">
+                    <h6>{tr(locale, step.en, step.ar)}</h6>
+                    <span class="ico" aria-hidden="true" />
+                  </summary>
+                  <div class="accordion-info">
+                    <p>{tr(locale, step.descriptionEn, step.descriptionAr)}</p>
+                  </div>
+                </details>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { revealOnScroll } from '../../../scripts/webfolio-reveal.ts';
+
+  // The reference reveals each row with animate.css' fadeInUp; same geometry, local reveal.
+  const why = document.querySelector<HTMLElement>('[data-wfs-why]');
+  const rows = why ? [...why.querySelectorAll<HTMLElement>('[data-wfs-row]')] : [];
+
+  if (why && rows.length > 0) {
+    rows.forEach((row) => row.classList.add('wow'));
+    revealOnScroll(rows, (row) => row.classList.add('is-in'));
+  }
+</script>

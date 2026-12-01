@@ -1,18 +1,36 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import type { Locale } from '../../../schemas/content.ts';
-import { LOCALES, tr } from '../../../lib/localization/index.ts';
+import { services } from '../../../content/services.ts';
+import { LOCALES, localePath, tr } from '../../../lib/localization/index.ts';
 import { getSiteRuntime } from '../../../lib/site-runtime.ts';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ProjectCard from '../../../components/portfolio/ProjectCard.astro';
-import WorkFilters from '../../../components/portfolio/WorkFilters.astro';
+import AsciiBackdrop from '../../../components/shared/AsciiBackdrop.astro';
+import DemoBadge from '../../../components/shared/DemoBadge.astro';
 import ContactCta from '../../../components/shared/ContactCta.astro';
-import PageHeader from '../../../components/shared/PageHeader.astro';
 
 export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
 
 const locale = Astro.params.locale as Locale;
 const { config, projects, routes } = await getSiteRuntime();
+
+const serviceById = new Map(services.map((service) => [service.id, service]));
+const disciplineName = (id: string) => {
+  const service = serviceById.get(id);
+  return service ? tr(locale, service.en, service.ar) : id;
+};
+
+// Only disciplines that own a project become filters, busiest first.
+const disciplineCounts = new Map<string, number>();
+for (const project of projects) {
+  for (const id of project.serviceIds) {
+    disciplineCounts.set(id, (disciplineCounts.get(id) ?? 0) + 1);
+  }
+}
+const filters = [...disciplineCounts.entries()]
+  .filter(([id]) => serviceById.has(id))
+  .sort((a, b) => b[1] - a[1] || disciplineName(a[0]).localeCompare(disciplineName(b[0])))
+  .map(([id, count]) => ({ id, count, name: disciplineName(id) }));
 ---
 
 <BaseLayout
@@ -23,22 +41,516 @@ const { config, projects, routes } = await getSiteRuntime();
   config={config}
   routes={routes}
 >
-  <PageHeader
-    eyebrow={`01 / ${tr(locale, 'PORTFOLIO', 'الأعمال')}`}
-    title={tr(locale, 'Work that connects.', 'أعمال تربط الأفكار.')}
-    description={tr(
-      locale,
-      'Explore projects by brand, discipline and industry.',
-      'استكشف المشاريع حسب العلامة والتخصص والقطاع.',
-    )}
-  />
-  <section class="wrap section compact">
-    <WorkFilters locale={locale} projects={projects} />
-    <div class="work-grid" data-work>
-      {projects.map((project) => (
-        <ProjectCard locale={locale} project={project} />
-      ))}
-    </div>
-  </section>
+  <div class="ref">
+    <header class="ref-header">
+      <AsciiBackdrop />
+      <div class="ref-container ref-container-hero">
+        <div class="ref-row">
+          <div class="ref-col-12">
+            <div class="ref-center">
+              <h1 class="ref-h1">
+                {tr(locale, 'All', 'جميع')} <span>{tr(locale, 'work', 'الأعمال')}</span>
+              </h1>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="ref-work">
+      <div class="ref-container">
+        <div class="ref-row ref-row-head">
+          <div class="ref-col-lg-4">
+            <div class="ref-sec-head">
+              <p class="ref-sub-title">{tr(locale, 'Discover our cases', 'استكشف أعمالنا')}</p>
+              <h3>{tr(locale, 'Latest projects', 'أحدث المشاريع')}</h3>
+            </div>
+          </div>
+          <div class="ref-col-lg-8 ref-filtering">
+            <div
+              class="ref-filter"
+              data-work-tabs
+              role="group"
+              aria-label={tr(locale, 'Filter by discipline', 'تصفية حسب التخصص')}
+            >
+              <button
+                type="button"
+                data-tab="*"
+                data-count={String(projects.length).padStart(2, '0')}
+                aria-pressed="true"
+              >
+                {tr(locale, 'All', 'الكل')}
+              </button>
+              {filters.map((filter) => (
+                <button
+                  type="button"
+                  data-tab={filter.id}
+                  data-count={String(filter.count).padStart(2, '0')}
+                  aria-pressed="false"
+                >
+                  {filter.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ref-container">
+        <div class="ref-row ref-row-gallery" data-work-index>
+          {projects.map((project) => {
+            const clientName = tr(locale, project.client.name.en, project.client.name.ar);
+            const alt = tr(locale, project.primaryAsset.alt.en, project.primaryAsset.alt.ar);
+            return (
+              <div class="ref-col-lg-4 ref-col-md-6 ref-items" data-discipline={project.serviceIds.join(' ')}>
+                <div class="ref-item">
+                  <div class="ref-img">
+                    <img
+                      src={project.primaryAsset.path}
+                      width={project.primaryAsset.width}
+                      height={project.primaryAsset.height}
+                      alt={alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    {project.isDemo && <DemoBadge locale={locale} />}
+                  </div>
+                  <div class="ref-cont">
+                    <div>
+                      <span class="ref-cat">{disciplineName(project.serviceIds[0] ?? '')}</span>
+                      <h6>
+                        <a href={localePath(locale, `work/${project.id}`)}>{clientName}</a>
+                      </h6>
+                    </div>
+                    <div class="ref-ml-auto">
+                      <a
+                        class="ref-arrow"
+                        href={localePath(locale, `work/${project.id}`)}
+                        aria-label={`${tr(locale, 'Open project', 'افتح المشروع')}: ${clientName}`}
+                      >
+                        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                          <path
+                            d="M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p class="ref-status" aria-live="polite">
+          <span data-work-count>{projects.length}</span> {tr(locale, 'projects', 'مشروع')}
+        </p>
+        <p class="ref-status" data-empty hidden>
+          {tr(locale, 'No projects in this discipline yet.', 'لا توجد مشاريع في هذا التخصص بعد.')}
+        </p>
+      </div>
+    </section>
+  </div>
+
   <ContactCta locale={locale} />
 </BaseLayout>
+
+<script>
+  const tabs = document.querySelector<HTMLElement>('[data-work-tabs]');
+  if (tabs) {
+    const buttons = Array.from(tabs.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-work-index] [data-discipline]'));
+    const count = document.querySelector<HTMLElement>('[data-work-count]');
+    const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+    const apply = (value: string) => {
+      let visible = 0;
+      for (const card of cards) {
+        const match = value === '*' || (card.dataset.discipline ?? '').split(' ').includes(value);
+        card.hidden = !match;
+        if (match) visible++;
+      }
+      if (count) count.textContent = String(visible);
+      if (empty) empty.hidden = visible !== 0;
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset.tab === value));
+      }
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => apply(button.dataset.tab ?? '*'));
+    }
+  }
+</script>
+
+<style>
+  @font-face {
+    font-family: 'Work Display';
+    src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  .ref {
+    overflow-x: clip;
+    color: var(--fg);
+    font-family: 'Work Display', var(--heading);
+  }
+
+  .ref-container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 12px;
+  }
+
+  @media (min-width: 576px) {
+    .ref-container {
+      max-width: 540px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .ref-container {
+      max-width: 720px;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .ref-container {
+      max-width: 960px;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .ref-container {
+      max-width: 1140px;
+    }
+  }
+
+  @media (min-width: 1400px) {
+    .ref-container {
+      max-width: 1320px;
+    }
+  }
+
+  .ref-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline: -12px;
+  }
+
+  .ref-row-head {
+    margin-bottom: 80px;
+  }
+
+  .ref-row-gallery {
+    margin-inline: -15px;
+  }
+
+  @media (min-width: 992px) {
+    .ref-row-gallery {
+      margin-inline: -25px;
+    }
+  }
+
+  .ref-col-12 {
+    width: 100%;
+    padding-inline: 15px;
+  }
+
+  .ref-col-lg-4,
+  .ref-col-lg-8 {
+    width: 100%;
+    padding-inline: 15px;
+  }
+
+  @media (min-width: 768px) {
+    .ref-col-md-6 {
+      width: 50%;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .ref-col-lg-4 {
+      width: 33.3333%;
+    }
+
+    .ref-col-lg-8 {
+      width: 66.6667%;
+    }
+  }
+
+  .ref-items {
+    padding-inline: 15px;
+  }
+
+  @media (min-width: 992px) {
+    .ref-items {
+      padding-inline: 25px;
+    }
+  }
+
+  /* Header ----------------------------------------------------------------- */
+
+  .ref-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: clip;
+    background-color: var(--ink);
+    padding-block: 140px;
+  }
+
+  /* Ember bloom on ink: the section still reads as designed without WebGL2. */
+  .ref-header::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 -2px 0;
+    /* The reference fades the whole header to the page; starting lower lets the
+       mirrored ground field stay visible. */
+    background: linear-gradient(transparent 52%, var(--ink));
+  }
+
+  .ref-container-hero {
+    position: relative;
+    z-index: 7;
+    padding-top: 80px;
+  }
+
+  .ref-center {
+    text-align: center;
+  }
+
+  .ref-h1 {
+    font-family: inherit;
+    font-size: 80px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+
+  .ref-h1 span {
+    display: inline-block;
+    font-weight: 200;
+  }
+
+  :global(html[lang='ar']) .ref-h1 {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* Section ---------------------------------------------------------------- */
+
+  .ref-work {
+    padding-top: 140px;
+  }
+
+  .ref-sec-head h3 {
+    font-family: inherit;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .ref-sub-title {
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  :global(html[lang='ar']) .ref-sub-title {
+    letter-spacing: 0;
+  }
+
+  /* Filter ----------------------------------------------------------------- */
+
+  .ref-filtering {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .ref-filter {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding: 11px 15px;
+    row-gap: 12px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+  }
+
+  .ref-filter button {
+    position: relative;
+    display: inline-block;
+    margin: 0 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .ref-filter button::after {
+    content: attr(data-count);
+    position: absolute;
+    top: -10px;
+    inset-inline-end: -20px;
+    font-size: 12px;
+    letter-spacing: 0;
+    opacity: 0.7;
+  }
+
+  .ref-filter button:hover {
+    opacity: 1;
+  }
+
+  .ref-filter button[aria-pressed='true'] {
+    color: var(--accent);
+    opacity: 1;
+  }
+
+  :global(html[lang='ar']) .ref-filter button {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* Cards ------------------------------------------------------------------ */
+
+  .ref-item {
+    margin: 0 0 50px;
+  }
+
+  .ref-img {
+    position: relative;
+    overflow: clip;
+    background: var(--graphite);
+  }
+
+  :global(.ref-img .demo-tag) {
+    position: absolute;
+    top: 12px;
+    inset-inline-start: 12px;
+  }
+
+  .ref-img img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ref-cont {
+    display: flex;
+    align-items: flex-end;
+    margin-top: 30px;
+  }
+
+  .ref-cat {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  :global(html[lang='ar']) .ref-cat {
+    letter-spacing: 0;
+  }
+
+  .ref-cont h6 {
+    margin: 0;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .ref-ml-auto {
+    margin-inline-start: auto;
+  }
+
+  .ref-arrow {
+    display: inline-block;
+    color: var(--fg);
+    line-height: 0;
+  }
+
+  .ref-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :global(html[lang='ar']) .ref-status {
+    letter-spacing: 0;
+  }
+
+  /* Responsive ------------------------------------------------------------- */
+
+  @media (max-width: 991px) {
+    .ref-h1 {
+      font-size: 60px;
+    }
+
+    .ref-sec-head h3 {
+      font-size: 22px;
+    }
+
+    .ref-filtering {
+      display: block;
+      margin-top: 30px;
+    }
+
+    .ref-filter {
+      justify-content: center;
+      row-gap: 10px;
+    }
+
+    .ref-filter button {
+      margin: 0 20px;
+    }
+
+    .ref-item {
+      margin: 40px 0;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .ref-header {
+      padding-block: 100px;
+    }
+
+    .ref-work {
+      padding-top: 100px;
+    }
+
+    .ref-h1 {
+      font-size: 35px;
+    }
+  }
+</style>

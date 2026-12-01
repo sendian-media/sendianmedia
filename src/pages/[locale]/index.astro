@@ -1,19 +1,17 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import type { Locale } from '../../schemas/content.ts';
-import { services } from '../../content/services.ts';
-import { LOCALES, localePath, tr } from '../../lib/localization/index.ts';
+import { LOCALES, tr } from '../../lib/localization/index.ts';
 import { getSiteRuntime } from '../../lib/site-runtime.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HeroSection from '../../components/home/HeroSection.astro';
 import TickerStrip from '../../components/home/TickerStrip.astro';
 import PhilosophySection from '../../components/home/PhilosophySection.astro';
 import OmnichannelExplorer from '../../components/home/OmnichannelExplorer.astro';
+import CapabilitiesGrid from '../../components/home/CapabilitiesGrid.astro';
 import IntegratedFeature from '../../components/home/IntegratedFeature.astro';
 import ProcessGrid from '../../components/home/ProcessGrid.astro';
 import WorkSlider from '../../components/home/WorkSlider.astro';
-import ServiceRow from '../../components/services/ServiceRow.astro';
-import ActionLink from '../../components/shared/ActionLink.astro';
 import SectionHeading from '../../components/shared/SectionHeading.astro';
 import ContactCta from '../../components/shared/ContactCta.astro';
 
@@ -22,9 +20,6 @@ export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ p
 const locale = Astro.params.locale as Locale;
 const { config, projects, routes } = await getSiteRuntime();
 const featuredProjects = projects.filter((p) => p.featured);
-const highlightedServices = [0, 1, 6, 4, 2, 10]
-  .map((index) => services[index])
-  .filter((s): s is (typeof services)[number] => Boolean(s));
 ---
 
 <BaseLayout
@@ -46,26 +41,7 @@ const highlightedServices = [0, 1, 6, 4, 2, 10]
   <PhilosophySection locale={locale} />
   <OmnichannelExplorer locale={locale} eyebrowNumber="03" />
 
-  <section class="wrap section">
-    <div class="section-top">
-      <SectionHeading
-        locale={locale}
-        eyebrow={`04 / ${tr(locale, 'CAPABILITIES', 'القدرات')}`}
-        titleEn="Everything works better together."
-        titleAr="كل شيء يعمل بشكل أفضل عندما يتكامل."
-      />
-      <ActionLink
-        href={localePath(locale, 'services')}
-        label={tr(locale, 'All services', 'كل الخدمات')}
-        className="text-link"
-      />
-    </div>
-    <div class="service-list">
-      {highlightedServices.map((service, index) => (
-        <ServiceRow locale={locale} service={service} index={index} />
-      ))}
-    </div>
-  </section>
+  <CapabilitiesGrid locale={locale} eyebrowNumber="04" />
 
   {projects[0] && <IntegratedFeature locale={locale} project={projects[0]} />}
 
