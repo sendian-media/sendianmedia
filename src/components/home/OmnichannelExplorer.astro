@@ -11,52 +11,572 @@ export interface Props {
 }
 
 const { locale, eyebrowNumber = '03' } = Astro.props;
+
+const total = String(channels.length).padStart(2, '0');
+const label = (index: number) => String(index + 1).padStart(2, '0');
+// Words are split at build time, so the staggered reveal needs no text surgery in the browser.
+const words = (text: string) => text.split(/\s+/).filter(Boolean);
 ---
 
-<section class="ecosystem wrap" id="ecosystem">
-  <SectionHeading
-    locale={locale}
-    eyebrow={`${eyebrowNumber} / ${tr(locale, 'CONNECTED THINKING', 'التسويق المتكامل')}`}
-    titleEn="One brand. Every touchpoint."
-    titleAr="علامة واحدة. في كل نقطة تواصل."
-    descEn="Choose a channel to see what it contributes to a connected customer experience."
-    descAr="اختر قناة لتتعرف على دورها في تجربة عميل متكاملة."
-  />
-  <div class="explorer" data-explorer>
-    <div class="channel-list" aria-label={tr(locale, 'Touchpoints', 'نقاط التواصل')}>
-      {channels.map((ch, index) => (
-        <a href={`#channel-${ch.id}`} data-channel={ch.id} class={index === 0 ? 'active' : undefined}>
-          <span>0{index + 1}</span>
-          {tr(locale, ch.en, ch.ar)}
-          <span aria-hidden="true">↗</span>
-        </a>
-      ))}
+<section class="connect ecosystem" id="ecosystem" data-connect>
+  <div class="wrap connect-head">
+    <SectionHeading
+      locale={locale}
+      eyebrow={`${eyebrowNumber} / ${tr(locale, 'CONNECTED THINKING', 'التسويق المتكامل')}`}
+      titleEn="One brand. Every touchpoint."
+      titleAr="علامة واحدة. في كل نقطة تواصل."
+      descEn="Choose a channel to see what it contributes to a connected customer experience."
+      descAr="اختر قناة لتتعرف على دورها في تجربة عميل متكاملة."
+    />
+  </div>
+
+  <div class="wrap connect-pinned">
+    <div class="connect-left">
+      <div class="connect-nav" aria-hidden="true">
+        <span class="connect-nav-number">
+          <span class="connect-nav-roll" data-connect-roll>
+            {channels.map((_, index) => (
+              <span>{label(index)}</span>
+            ))}
+          </span>
+        </span>
+        <span class="connect-nav-number is-faint">/</span>
+        <span class="connect-nav-number is-faint">{total}</span>
+      </div>
+      <div class="connect-titles">
+        {channels.map((channel, index) => (
+          <div class:list={['connect-title', { 'is-active': index === 0 }]} data-connect-title>
+            <h3>
+              {tr(locale, channel.en, channel.ar)}
+              <br />
+              <span class="connect-gradient">{tr(locale, channel.contrastEn, channel.contrastAr)}</span>
+            </h3>
+          </div>
+        ))}
+      </div>
     </div>
-    <div class="channel-panels">
-      {channels.map((ch) => (
-        <article id={`channel-${ch.id}`} data-panel={ch.id} class="channel-panel">
-          <div class="channel-art">
-            <img
-              src={`/assets/${ch.id}.svg`}
-              width="1200"
-              height="800"
-              alt={tr(locale, 'Illustrative touchpoint', 'تصور لنقطة تواصل')}
-              loading="lazy"
-              decoding="async"
-            />
+
+    <div class="connect-right">
+      <div class="connect-top">
+        <div class="connect-box">
+          <div class="connect-box-inner">
+            <div class="connect-box-head">
+              <img src="/assets/mark-orange.svg" width="172" height="172" alt="" loading="lazy" />
+            </div>
+            <div class="connect-copies">
+              {channels.map((channel, index) => (
+                <p class:list={['connect-copy', { 'is-active': index === 0 }]} data-connect-top>
+                  {words(tr(locale, channel.descriptionEn, channel.descriptionAr)).map((word, position) => (
+                    <>
+                      <span class="split-word" style={`--word: ${position + 1}`}>
+                        {word}
+                      </span>{' '}
+                    </>
+                  ))}
+                </p>
+              ))}
+            </div>
           </div>
-          <div class="channel-copy">
-            <p class="eyebrow">{tr(locale, 'ILLUSTRATIVE TOUCHPOINT', 'نقطة تواصل توضيحية')}</p>
-            <h3>{tr(locale, ch.en, ch.ar)}</h3>
-            <p>{tr(locale, ch.descriptionEn, ch.descriptionAr)}</p>
+        </div>
+      </div>
+
+      <div class="connect-bottom">
+        <div class="connect-box">
+          <div class="connect-box-inner">
+            <div class="connect-box-head">
+              <p class="connect-box-title">{tr(locale, 'The disconnected way', 'الطريق المتقطع')}</p>
+            </div>
+            <div class="connect-copies">
+              {channels.map((channel, index) => (
+                <p class:list={['connect-copy', 'connect-gradient', { 'is-active': index === 0 }]} data-connect-bottom>
+                  {words(tr(locale, channel.brokenEn, channel.brokenAr)).map((word, position) => (
+                    <>
+                      <span class="split-word" style={`--word: ${position + 1}`}>
+                        {word}
+                      </span>{' '}
+                    </>
+                  ))}
+                </p>
+              ))}
+            </div>
           </div>
-        </article>
-      ))}
+        </div>
+      </div>
     </div>
   </div>
-  <ActionLink
-    href={localePath(locale, 'approach')}
-    label={tr(locale, 'Discover our approach', 'اكتشف منهجنا')}
-    className="text-link"
-  />
+
+  <ul class="wrap connect-list">
+    {channels.map((channel, index) => (
+      <li>
+        <p class="connect-list-index">{label(index)}</p>
+        <h3>{tr(locale, channel.en, channel.ar)}</h3>
+        <p class="connect-gradient connect-list-contrast">{tr(locale, channel.contrastEn, channel.contrastAr)}</p>
+        <p class="connect-list-copy">{tr(locale, channel.descriptionEn, channel.descriptionAr)}</p>
+        <p class="connect-list-copy is-broken">{tr(locale, channel.brokenEn, channel.brokenAr)}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div class="wrap connect-foot">
+    <ActionLink
+      href={localePath(locale, 'approach')}
+      label={tr(locale, 'Discover our approach', 'اكتشف منهجنا')}
+      className="text-link"
+    />
+  </div>
 </section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-connect]');
+  const roll = section?.querySelector<HTMLElement>('[data-connect-roll]');
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  // The pinned scene is desktop only; narrower viewports keep the plain list.
+  const wide = window.matchMedia('(min-width: 992px)');
+
+  if (section && roll) {
+    const titles = Array.from(section.querySelectorAll<HTMLElement>('[data-connect-title]'));
+    const textTops = Array.from(section.querySelectorAll<HTMLElement>('[data-connect-top]'));
+    const textBottoms = Array.from(section.querySelectorAll<HTMLElement>('[data-connect-bottom]'));
+    let active = 0;
+    let frame = 0;
+
+    const swap = (group: HTMLElement[], next: number) => {
+      group[active]?.classList.replace('is-active', 'is-exit');
+      const upcoming = group[next];
+      if (upcoming) {
+        upcoming.classList.remove('is-exit');
+        upcoming.classList.add('is-active');
+      }
+    };
+
+    const paint = () => {
+      frame = 0;
+      const middle = window.innerHeight / 2;
+      // The source triggers on each title's centre, so the copy and the counter share one origin.
+      const centres = titles.map((title) => {
+        const box = title.getBoundingClientRect();
+        return box.top + box.height / 2;
+      });
+      let index = 0;
+      centres.forEach((centre, position) => {
+        if (centre <= middle) index = position;
+      });
+
+      if (index !== active) {
+        swap(textTops, index);
+        swap(textBottoms, index);
+        active = index;
+      }
+
+      // Roll the counter one slot per title, plus whatever fraction of the next one has arrived.
+      const current = centres[index] ?? middle;
+      const following = centres[index + 1];
+      const fraction = following === undefined ? 0 : (middle - current) / (following - current);
+      roll.style.setProperty('--roll', String(index + Math.min(Math.max(fraction, 0), 1)));
+    };
+
+    const schedule = () => {
+      if (frame) return;
+      const box = section.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) return;
+      frame = requestAnimationFrame(paint);
+    };
+
+    const applyMotion = () => {
+      if (motion.matches && wide.matches) {
+        section.dataset.connectMode = 'pinned';
+        schedule();
+      } else {
+        delete section.dataset.connectMode;
+      }
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    motion.addEventListener('change', applyMotion);
+    wide.addEventListener('change', applyMotion);
+    applyMotion();
+  }
+</script>
+
+<style>
+  .connect {
+    position: relative;
+  }
+
+  .connect-head {
+    padding-block-end: clamp(48px, 7vw, 90px);
+  }
+
+  /* Without JS, or under reduced motion, the section stays a plain readable list. No padding or
+     margin reset here: it would drop the .wrap gutter and centring. */
+  .connect-list {
+    display: grid;
+    gap: clamp(32px, 4vw, 52px);
+    margin-block: 0;
+    list-style: none;
+  }
+
+  .connect-list li {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+
+  .connect-list-index {
+    color: var(--accent);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+
+  .connect-list h3 {
+    margin: 10px 0 2px;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+  }
+
+  .connect-list-contrast {
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    line-height: 1.1;
+  }
+
+  .connect-list-copy {
+    margin-top: 14px;
+    max-width: 46ch;
+    color: var(--muted);
+  }
+
+  .connect-list-copy.is-broken {
+    border-inline-start: 2px solid var(--line);
+    padding-inline-start: 14px;
+  }
+
+  .connect-pinned {
+    display: none;
+    align-items: flex-start;
+  }
+
+  .connect[data-connect-mode='pinned'] .connect-pinned {
+    display: flex;
+  }
+
+  .connect[data-connect-mode='pinned'] .connect-list {
+    display: none;
+  }
+
+  .connect-left {
+    position: relative;
+    z-index: 2;
+    width: 50%;
+  }
+
+  .connect-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 65vh;
+    padding-block: 45vh 65vh;
+    padding-inline-start: 1.5rem;
+  }
+
+  .connect-title h3 {
+    font-family: var(--heading);
+    font-size: 3.8rem;
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.1rem;
+  }
+
+  /* Arabic needs its own leading: the Latin 0.95 clips its ascenders. */
+  :global(html[lang='ar']) .connect-title h3 {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+
+  .connect-gradient {
+    background-image: linear-gradient(90deg, var(--accent), var(--orange));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .connect-nav {
+    position: sticky;
+    top: 3rem;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-block-start: 1rem;
+    padding-inline: 1.5rem;
+    border-radius: 0.15rem;
+    background: rgb(255 255 255 / 10%);
+    backdrop-filter: blur(40px);
+  }
+
+  .connect-nav-number {
+    display: flex;
+    flex-direction: column;
+    height: 1em;
+    overflow: clip;
+    margin-block: 0.7rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2rem;
+    line-height: 1;
+    color: var(--fg);
+    text-transform: uppercase;
+  }
+
+  /* The source dims this to 15% opacity; that fails contrast, so it uses the muted token. */
+  .connect-nav-number.is-faint {
+    color: var(--muted);
+  }
+
+  .connect-nav-roll {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    transform: translateY(calc(var(--roll, 0) * -1em));
+  }
+
+  .connect-nav-roll > span {
+    flex: none;
+    height: 1em;
+  }
+
+  .connect-right {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    width: 50%;
+    height: 100vh;
+    height: 100svh;
+    min-height: 40rem;
+    padding-block: 3rem;
+    padding-inline-start: 1.5rem;
+  }
+
+  .connect-top,
+  .connect-bottom {
+    display: flex;
+    flex: 1;
+  }
+
+  .connect-top {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .connect-box {
+    --connect-corner: rgb(241 238 232 / 14%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0.625rem;
+  }
+
+  /* Four 25px corner brackets, drawn as conic gradients - the source frame. */
+  .connect-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      conic-gradient(from 90deg at top 1px left 1px, transparent 90deg, var(--connect-corner) 0) 0 0 / 1.5625rem
+        1.5625rem border-box no-repeat,
+      conic-gradient(from 180deg at top 1px right 1px, transparent 90deg, var(--connect-corner) 0) 100% 0 / 1.5625rem
+        1.5625rem border-box no-repeat,
+      conic-gradient(from 0deg at bottom 1px left 1px, transparent 90deg, var(--connect-corner) 0) 0 100% / 1.5625rem
+        1.5625rem border-box no-repeat,
+      conic-gradient(from -90deg at bottom 1px right 1px, transparent 90deg, var(--connect-corner) 0) 100% 100% /
+        1.5625rem 1.5625rem border-box no-repeat;
+  }
+
+  .connect-bottom .connect-box {
+    --connect-corner: var(--line);
+  }
+
+  .connect-box-inner {
+    display: flex;
+    flex: 1;
+    align-self: stretch;
+    flex-direction: column;
+    justify-content: space-between;
+    /* Scales with viewport height so a short pinned panel cannot collide the two blocks. */
+    padding: clamp(1.25rem, 3vh, 3rem);
+    border-radius: 0.15rem;
+    background: var(--surface);
+  }
+
+  .connect-box-head img {
+    width: 5.5vw;
+    height: auto;
+  }
+
+  .connect-box-title {
+    font-family: var(--heading);
+    font-size: clamp(1.5rem, 4vh, 2.5rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.05rem;
+  }
+
+  :global(html[lang='ar']) .connect-box-title {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  .connect-copies {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .connect[data-connect-mode='pinned'] .connect-copies {
+    display: grid;
+    align-items: end;
+  }
+
+  .connect-copy {
+    grid-area: 1 / 1;
+    max-width: 30ch;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02rem;
+  }
+
+  :global(html[lang='ar']) .connect-copy {
+    letter-spacing: 0;
+    line-height: 1.55;
+  }
+
+  /* The gradient is clipped to the paragraph, so a child background masks its words. Vertical
+     padding keeps the mask box taller than the glyphs, which otherwise peek past the line box. */
+  .connect-bottom .connect-copy {
+    margin-inline: -0.2em;
+    padding-inline: 0.2em;
+  }
+
+  .connect-bottom .split-word {
+    padding: 0.25em 0.4em;
+    margin-inline: -0.4em;
+  }
+
+  .connect[data-connect-mode='pinned'] .connect-bottom .connect-copy.is-active {
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .connect[data-connect-mode='pinned'] .connect-top .connect-copy:not(.is-active) .split-word {
+      opacity: 0;
+    }
+
+    .connect[data-connect-mode='pinned'] .connect-top .connect-copy.is-exit .split-word {
+      animation: connect-fade-out 0.2s cubic-bezier(0.445, 0.05, 0.55, 0.95) both;
+      animation-delay: calc((var(--word) - 1) * 22ms);
+    }
+
+    .connect[data-connect-mode='pinned'] .connect-top .connect-copy.is-active .split-word {
+      animation: connect-blink-in 0.32s cubic-bezier(0.445, 0.05, 0.55, 0.95) both;
+      animation-delay: calc((var(--word) - 1) * 32ms + 125ms);
+    }
+
+    /* Opacity cannot hide clipped gradient text, so the words are masked with the box colour. */
+    .connect[data-connect-mode='pinned'] .connect-bottom .connect-copy:not(.is-active) .split-word {
+      background-color: var(--surface);
+    }
+
+    .connect[data-connect-mode='pinned'] .connect-bottom .connect-copy.is-exit .split-word {
+      animation: connect-mask-out 0.15s cubic-bezier(0.445, 0.05, 0.55, 0.95) both;
+      animation-delay: calc((var(--word) - 1) * 22ms);
+    }
+
+    .connect[data-connect-mode='pinned'] .connect-bottom .connect-copy.is-active .split-word {
+      animation: connect-mask-in 0.32s cubic-bezier(0.445, 0.05, 0.55, 0.95) both;
+      animation-delay: calc((var(--word) - 1) * 32ms + 100ms);
+    }
+  }
+
+  @keyframes connect-blink-in {
+    0% {
+      color: var(--accent);
+      opacity: 0;
+    }
+
+    20% {
+      opacity: 1;
+    }
+
+    35% {
+      color: var(--accent);
+    }
+
+    55% {
+      opacity: 0.6;
+    }
+
+    70% {
+      color: inherit;
+    }
+
+    85% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes connect-fade-out {
+    0% {
+      opacity: 0.6;
+    }
+
+    33% {
+      opacity: 1;
+    }
+
+    66% {
+      opacity: 0.6;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes connect-mask-out {
+    to {
+      background-color: var(--surface);
+    }
+  }
+
+  @keyframes connect-mask-in {
+    0% {
+      background-color: var(--surface);
+    }
+
+    55% {
+      background-color: color-mix(in srgb, var(--surface) 40%, transparent);
+    }
+
+    75% {
+      background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+    }
+
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  .connect-foot {
+    margin-top: clamp(32px, 5vw, 64px);
+  }
+</style>

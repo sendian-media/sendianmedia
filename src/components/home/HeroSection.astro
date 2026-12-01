@@ -2,6 +2,7 @@
 import type { Locale } from '../../schemas/content.ts';
 import { localePath, tr } from '../../lib/localization/index.ts';
 import ActionLink from '../shared/ActionLink.astro';
+import HeroModel from './HeroModel.astro';
 
 export interface Props {
   locale: Locale;
@@ -10,62 +11,262 @@ export interface Props {
 const { locale } = Astro.props;
 ---
 
-<section class="hero wrap">
-  <div class="hero-copy">
-    <p class="eyebrow">
-      <span></span>
-      {tr(locale, 'CREATIVE & DIGITAL AGENCY · QATAR', 'وكالة إبداعية ورقمية · قطر')}
-    </p>
-    {locale === 'ar' ? (
-      <h1>
-        فكرة واحدة.
+<section class="home-hero" aria-labelledby="hero-title">
+  <div class="hero-grid wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">{tr(locale, 'CREATIVE & DIGITAL AGENCY · QATAR', 'وكالة إبداعية ورقمية · قطر')}</p>
+      <h1 id="hero-title">
+        {tr(locale, 'One idea.', 'فكرة واحدة.')}
         <br />
-        عبر كل
-        <br />
-        <em>الوسائط.</em>
+        {tr(locale, 'Every', 'عبر كل')} <em>{tr(locale, 'medium.', 'الوسائط.')}</em>
       </h1>
-    ) : (
-      <h1>
-        One idea.
-        <br />
-        Every
-        <br />
-        <em>medium.</em>
-      </h1>
-    )}
-    <p class="intro">
-      {tr(
-        locale,
-        'Branding, websites, content and marketing. Connected to create a stronger business presence.',
-        'الهوية والمواقع والمحتوى والتسويق. نربطها لتعزيز حضور أعمالك.',
-      )}
-    </p>
-    <div class="hero-actions">
-      <ActionLink
-        href={localePath(locale, 'work')}
-        label={tr(locale, 'Explore our work', 'استكشف أعمالنا')}
-        className="button"
-      />
-      <ActionLink
-        href={localePath(locale, 'contact')}
-        label={tr(locale, 'Let’s talk', 'لنتحدث')}
-        className="text-link"
-      />
+      <p class="intro">
+        {tr(
+          locale,
+          'Branding, websites, content and marketing. Connected to create a stronger business presence.',
+          'الهوية والمواقع والمحتوى والتسويق. نربطها لتعزيز حضور أعمالك.',
+        )}
+      </p>
+      <div class="hero-actions">
+        <ActionLink
+          href={localePath(locale, 'work')}
+          label={tr(locale, 'Explore our work', 'استكشف أعمالنا')}
+          className="button"
+        />
+        <ActionLink
+          href={localePath(locale, 'contact')}
+          label={tr(locale, 'Let’s talk', 'لنتحدث')}
+          className="button hero-secondary"
+        />
+      </div>
     </div>
-  </div>
-  <div class="hero-visual">
-    <img
-      class="hero-art"
-      src="/assets/hero.svg"
-      width="1200"
-      height="800"
-      alt=""
-      fetchpriority="high"
-      decoding="async"
-    />
-    <div class="hero-caption">
-      <span>01 / {tr(locale, 'THE SPACE BETWEEN', 'المساحة بين الأفكار')}</span>
-      <span>{tr(locale, 'IDEA → IMPACT', 'من الفكرة إلى الأثر')}</span>
+    <div class="hero-visual">
+      <HeroModel locale={locale} />
+      <div class="hero-panel">
+        <div class="hero-panel-label">
+          <img src="/assets/mark.svg" width="24" height="24" alt="" />
+          <span>{tr(locale, 'IDEA → IMPACT', 'من الفكرة إلى الأثر')}</span>
+        </div>
+        <div class="hero-panel-body">
+          <p>{tr(locale, 'One brand. Every touchpoint.', 'علامة واحدة. عبر كل نقاط التواصل.')}</p>
+          <ul>
+            <li>{tr(locale, 'Identity', 'الهوية')}</li>
+            <li>{tr(locale, 'Website', 'الموقع')}</li>
+            <li>{tr(locale, 'Media', 'الإعلام')}</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </section>
+
+<style>
+  .home-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background:
+      radial-gradient(ellipse at 78% 105%, #c5630c66, transparent 58%), linear-gradient(180deg, var(--ink) 45%, #1f120b);
+  }
+
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #f1eee809 calc(25% - 1px) 25%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 24px;
+    min-height: min(calc(100svh - 96px), 904px);
+    padding-block: 32px;
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    padding-block: 24px;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(2.75rem, 3.5vw, 3.125rem);
+    line-height: 1.1;
+    letter-spacing: -0.055em;
+    margin-block: 25px 32px;
+  }
+
+  .hero-copy .intro {
+    font-size: clamp(1rem, 1.35vw, 1.25rem);
+    max-width: 39ch;
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .hero-actions :global(.button) {
+    border-radius: 9px;
+    gap: 20px;
+    min-height: 48px;
+    padding: 11px 19px;
+    font-weight: 500;
+  }
+
+  .hero-actions :global(.hero-secondary) {
+    background: var(--surface);
+    color: var(--fg);
+    border-color: #586063;
+  }
+
+  .hero-actions :global(.hero-secondary:hover) {
+    background: var(--graphite);
+    border-color: var(--accent);
+  }
+
+  .hero-visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    width: min(100%, 736px, calc(100svh - 192px));
+    aspect-ratio: 1;
+    justify-self: end;
+    top: 8%;
+  }
+
+  .hero-panel {
+    position: relative;
+    width: min(370px, 88%);
+    margin-top: 12%;
+    filter: drop-shadow(0 16px 24px #0005);
+  }
+
+  .hero-panel-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid #e8a36599;
+    border-radius: 10px;
+    background: #49220e;
+    color: var(--fg);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .hero-panel-body {
+    margin-top: 8px;
+    border: 1px solid #586063;
+    border-radius: 10px;
+    padding: 22px;
+    background: var(--surface);
+  }
+
+  .hero-panel-body p {
+    font-family: var(--heading);
+    font-size: 19px;
+    line-height: 1.4;
+  }
+
+  .hero-panel-body ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .hero-panel-body li::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-inline-end: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: middle;
+  }
+
+  :global(html[dir='rtl']) .home-hero {
+    background:
+      radial-gradient(ellipse at 22% 105%, #c5630c66, transparent 58%), linear-gradient(180deg, var(--ink) 45%, #1f120b);
+  }
+
+  :global(html[dir='rtl']) .hero-copy h1 {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  :global(html[dir='rtl']) .hero-panel-label {
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 1050px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      min-height: 0;
+      gap: 8px;
+      padding-block: 24px 48px;
+    }
+
+    .hero-copy {
+      padding-block: 32px 12px;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(2.75rem, 6.8vw, 4.5rem);
+    }
+
+    .hero-visual {
+      width: min(100%, 660px);
+      justify-self: center;
+      top: 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-grid {
+      padding-block: 12px 32px;
+      gap: 32px;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(2.1rem, 9vw, 2.75rem);
+      margin-block: 22px 24px;
+    }
+
+    .hero-actions {
+      gap: 12px;
+    }
+
+    .hero-actions :global(.button) {
+      gap: 12px;
+      padding-inline: 13px;
+    }
+
+    .hero-panel-body {
+      padding: 18px;
+    }
+
+    .hero-panel-body p {
+      font-size: 16px;
+    }
+
+    .hero-panel-body ul {
+      gap: 8px 12px;
+      margin-top: 12px;
+    }
+  }
+</style>

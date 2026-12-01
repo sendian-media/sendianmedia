@@ -1,10 +1,115 @@
 [
   {
+    "test": "Real GLB WebGL canvas initializes",
+    "pass": true
+  },
+  {
+    "test": "Emblem is a keyboard-operable button",
+    "pass": true
+  },
+  {
+    "test": "Hero serves the exact supplied GLB locally",
+    "pass": true
+  },
+  {
+    "test": "Requested visual details and globe backdrop are absent",
+    "pass": true
+  },
+  {
+    "test": "Statement heading reveals on scroll",
+    "pass": true
+  },
+  {
+    "test": "Slider arrows navigate",
+    "pass": true
+  },
+  {
+    "test": "Strip rests with a card centred and copies peeking on both sides",
+    "pass": true
+  },
+  {
+    "test": "Neighbouring cards' titles fade out at rest",
+    "pass": true
+  },
+  {
+    "test": "Slider actually moved toward the next slide",
+    "pass": true
+  },
+  {
+    "test": "Pointer drag scrolls the slider",
+    "pass": true
+  },
+  {
+    "test": "Parallax shifts card artwork",
+    "pass": true
+  },
+  {
+    "test": "Marquee activates with JS",
+    "pass": true
+  },
+  {
+    "test": "Marquee drifts continuously",
+    "pass": true
+  },
+  {
+    "test": "Scroll accelerates the marquee",
+    "pass": true
+  },
+  {
+    "test": "Scroll direction reverses marquee motion",
+    "pass": true
+  },
+  {
+    "test": "Emblem performs real animated WebGL draw calls",
+    "pass": true
+  },
+  {
+    "test": "Space key pauses the canvas control",
+    "pass": true
+  },
+  {
+    "test": "Paused emblem does not keep drawing",
+    "pass": true
+  },
+  {
+    "test": "Keyboard rotates the paused 3D emblem",
+    "pass": true
+  },
+  {
+    "test": "Pointer drag rotates the paused 3D emblem",
+    "pass": true
+  },
+  {
+    "test": "Enter resumes the canvas control animation",
+    "pass": true
+  },
+  {
+    "test": "Offscreen emblem stops rendering",
+    "pass": true
+  },
+  {
+    "test": "Context loss restores the static emblem fallback",
+    "pass": true
+  },
+  {
     "test": "English homepage has one H1",
     "pass": true
   },
   {
-    "test": "Omnichannel explorer switches active panel",
+    "test": "Connected thinking pins a scroll-driven scene on desktop",
+    "pass": true
+  },
+  {
+    "test": "The pinned scene advances to the title at the viewport centre",
+    "pass": true
+  },
+  {
+    "test": "Number roller tracks the scene progress",
+    "pass": true,
+    "detail": "--roll=2.0100628674069236"
+  },
+  {
+    "test": "Copy is split into staggered words with inactive slides hidden",
     "pass": true
   },
   {
@@ -12,7 +117,95 @@
     "pass": true
   },
   {
+    "test": "en 320px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "en 320px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "en 320px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "en 320px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "en 320px hero panel stays within viewport",
+    "pass": true
+  },
+  {
     "test": "ar 320px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 320px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "ar 320px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "ar 320px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "ar 320px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "ar 320px hero panel stays within viewport",
+    "pass": true
+  },
+  {
+    "test": "en 375px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "en 375px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "en 375px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "en 375px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "en 375px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "en 375px hero panel stays within viewport",
+    "pass": true
+  },
+  {
+    "test": "ar 375px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 375px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "ar 375px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "ar 375px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "ar 375px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "ar 375px hero panel stays within viewport",
     "pass": true
   },
   {
@@ -20,7 +213,47 @@
     "pass": true
   },
   {
+    "test": "en 390px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "en 390px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "en 390px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "en 390px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "en 390px hero panel stays within viewport",
+    "pass": true
+  },
+  {
     "test": "ar 390px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 390px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "ar 390px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "ar 390px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "ar 390px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "ar 390px hero panel stays within viewport",
     "pass": true
   },
   {
@@ -28,7 +261,47 @@
     "pass": true
   },
   {
+    "test": "en 768px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "en 768px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "en 768px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "en 768px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "en 768px hero panel stays within viewport",
+    "pass": true
+  },
+  {
     "test": "ar 768px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 768px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "ar 768px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "ar 768px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "ar 768px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "ar 768px hero panel stays within viewport",
     "pass": true
   },
   {
@@ -36,7 +309,47 @@
     "pass": true
   },
   {
+    "test": "en 1024px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "en 1024px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "en 1024px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "en 1024px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "en 1024px hero panel stays within viewport",
+    "pass": true
+  },
+  {
     "test": "ar 1024px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 1024px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "ar 1024px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "ar 1024px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "ar 1024px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "ar 1024px hero panel stays within viewport",
     "pass": true
   },
   {
@@ -44,7 +357,127 @@
     "pass": true
   },
   {
+    "test": "en 1440px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "en 1440px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "en 1440px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "en 1440px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "en 1440px hero panel stays within viewport",
+    "pass": true
+  },
+  {
+    "test": "en desktop hero follows reading direction",
+    "pass": true
+  },
+  {
     "test": "ar 1440px no horizontal overflow",
+    "pass": true
+  },
+  {
+    "test": "ar 1440px marquee has white text and a subtle one-pixel gradient frame",
+    "pass": true
+  },
+  {
+    "test": "ar 1440px marquee exposes only five disciplines to assistive technology",
+    "pass": true
+  },
+  {
+    "test": "ar 1440px GLB renders instead of the fallback",
+    "pass": true
+  },
+  {
+    "test": "ar 1440px hero actions and existing artwork render",
+    "pass": true
+  },
+  {
+    "test": "ar 1440px hero panel stays within viewport",
+    "pass": true
+  },
+  {
+    "test": "ar desktop hero follows reading direction",
+    "pass": true
+  },
+  {
+    "test": "en desktop hero matches reference height at 600px",
+    "pass": true
+  },
+  {
+    "test": "ar desktop hero matches reference height at 600px",
+    "pass": true
+  },
+  {
+    "test": "en desktop hero matches reference height at 800px",
+    "pass": true
+  },
+  {
+    "test": "ar desktop hero matches reference height at 800px",
+    "pass": true
+  },
+  {
+    "test": "en desktop hero matches reference height at 1000px",
+    "pass": true
+  },
+  {
+    "test": "ar desktop hero matches reference height at 1000px",
+    "pass": true
+  },
+  {
+    "test": "en desktop hero matches reference height at 1200px",
+    "pass": true
+  },
+  {
+    "test": "ar desktop hero matches reference height at 1200px",
+    "pass": true
+  },
+  {
+    "test": "en hero work action has visible keyboard focus",
+    "pass": true
+  },
+  {
+    "test": "en hero work action navigates locally",
+    "pass": true
+  },
+  {
+    "test": "en hero contact action has visible keyboard focus",
+    "pass": true
+  },
+  {
+    "test": "en hero contact action navigates locally",
+    "pass": true
+  },
+  {
+    "test": "ar hero work action has visible keyboard focus",
+    "pass": true
+  },
+  {
+    "test": "ar hero work action navigates locally",
+    "pass": true
+  },
+  {
+    "test": "ar hero contact action has visible keyboard focus",
+    "pass": true
+  },
+  {
+    "test": "ar hero contact action navigates locally",
+    "pass": true
+  },
+  {
+    "test": "Philosophy ASCII backdrop runs on WebGL2",
+    "pass": true
+  },
+  {
+    "test": "Philosophy copy stays above the backdrop",
     "pass": true
   },
   {
@@ -53,6 +486,10 @@
   },
   {
     "test": "Escape closes mobile navigation",
+    "pass": true
+  },
+  {
+    "test": "Mobile work slider hides its arrows",
     "pass": true
   },
   {
@@ -96,6 +533,26 @@
     "pass": true
   },
   {
+    "test": "Reduced motion starts the emblem paused",
+    "pass": true
+  },
+  {
+    "test": "Reduced motion has no autonomous emblem draws",
+    "pass": true
+  },
+  {
+    "test": "Reduced motion keeps marquee static with one group",
+    "pass": true
+  },
+  {
+    "test": "Reduced motion shows the statement heading immediately without parallax",
+    "pass": true
+  },
+  {
+    "test": "Reduced motion keeps the channel list instead of the pinned scene",
+    "pass": true
+  },
+  {
     "test": "axe-core 0 critical/serious on /en/",
     "pass": true
   },
@@ -112,11 +569,43 @@
     "pass": true
   },
   {
-    "test": "No-JS all 6 channel panels readable",
+    "test": "No-JS all 6 channel summaries readable",
     "pass": true
   },
   {
     "test": "No-JS navigation visible",
+    "pass": true
+  },
+  {
+    "test": "No-JS emblem fallback remains visible without dead controls",
+    "pass": true
+  },
+  {
+    "test": "No-JS marquee stays a static single group",
+    "pass": true
+  },
+  {
+    "test": "No-JS work slider remains visible and natively scrollable",
+    "pass": true
+  },
+  {
+    "test": "No-JS philosophy keeps its static gradient backdrop",
+    "pass": true
+  },
+  {
+    "test": "Blocked WebGL retains artwork without dead controls",
+    "pass": true
+  },
+  {
+    "test": "Blocked WebGL2 philosophy falls back to the static gradient",
+    "pass": true
+  },
+  {
+    "test": "Failed GLB load retains the emblem fallback without dead controls",
+    "pass": true
+  },
+  {
+    "test": "Non-homepage downloads neither the Three.js model bundle nor the GLB",
     "pass": true
   },
   {

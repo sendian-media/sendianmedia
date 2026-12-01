@@ -34,9 +34,13 @@ const isArabic = locale === 'ar';
   <nav id="navigation" aria-label={tr(locale, 'Main navigation', 'القائمة الرئيسية')}>
     {navItems.map((item) => {
       const isCurrent = currentPath === item.path || currentPath.startsWith(`${item.path}/`);
+      const label = tr(locale, item.en, item.ar);
       return (
         <a href={localePath(locale, item.path)} aria-current={isCurrent ? 'page' : undefined}>
-          {tr(locale, item.en, item.ar)}
+          <span class="nav-roll">
+            <span>{label}</span>
+            <span aria-hidden="true">{label}</span>
+          </span>
         </a>
       );
     })}
@@ -46,3 +50,25 @@ const isArabic = locale === 'ar';
     <ActionLink href={localePath(locale, 'contact')} label={tr(locale, 'Let’s talk', 'لنتحدث')} className="nav-cta" />
   </nav>
 </header>
+
+<script>
+  // The reference emblem slowly turns with page scroll; honor reduced-motion by leaving it static.
+  const icon = document.querySelector<HTMLElement>('.brand img');
+  if (icon && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(Math.max(window.scrollY / max, 0), 1);
+      icon.style.transform = `rotate(${(progress * 360).toFixed(2)}deg)`;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!raf) raf = requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

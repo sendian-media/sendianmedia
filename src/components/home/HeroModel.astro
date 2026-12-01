@@ -1,0 +1,104 @@
+---
+import type { Locale } from '../../schemas/content.ts';
+import { tr } from '../../lib/localization/index.ts';
+import modelUrl from '../../../docs/design-references/sendian-media-thumbnail.glb?url';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const modelLabel = tr(
+  locale,
+  '3D Sendian emblem. Press Enter or Space to pause or resume; use the arrow keys to rotate.',
+  'شعار سنديان ثلاثي الأبعاد. اضغط Enter أو المسافة للإيقاف أو الاستئناف، واستخدم الأسهم للتدوير.',
+);
+---
+
+<div class="hero-model" data-hero-model data-model-src={modelUrl} data-state="fallback">
+  <img
+    class="hero-art model-fallback"
+    src="/assets/mark.svg"
+    width="400"
+    height="400"
+    alt=""
+    fetchpriority="high"
+    decoding="async"
+  />
+  <canvas
+    class="model-canvas"
+    role="button"
+    tabindex="0"
+    aria-label={modelLabel}
+    data-pause-label={tr(
+      locale,
+      'Pause emblem animation with Enter or Space; use arrow keys to rotate.',
+      'أوقف حركة الشعار بـ Enter أو المسافة، واستخدم الأسهم للتدوير.',
+    )}
+    data-resume-label={tr(
+      locale,
+      'Resume emblem animation with Enter or Space; use arrow keys to rotate.',
+      'استأنف حركة الشعار بـ Enter أو المسافة، واستخدم الأسهم للتدوير.',
+    )}
+    aria-keyshortcuts="Enter Space ArrowLeft ArrowRight"
+  ></canvas>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hero-model]');
+  if (root) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void import('../../scripts/hero-model.ts')
+          .then(({ mountHeroModel }) => mountHeroModel(root))
+          .catch(() => {
+            root.dataset.state = 'fallback';
+          });
+      },
+      { rootMargin: '100px' },
+    );
+    observer.observe(root);
+  }
+</script>
+
+<style>
+  .hero-model {
+    position: absolute;
+    inset: -2%;
+  }
+
+  .model-fallback,
+  .model-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .model-fallback {
+    object-fit: contain;
+    padding: 12%;
+    opacity: 0.75;
+  }
+
+  .model-canvas {
+    visibility: hidden;
+    mix-blend-mode: lighten;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .model-canvas.dragging {
+    cursor: grabbing;
+  }
+
+  [data-state='ready'] .model-canvas {
+    visibility: visible;
+  }
+
+  [data-state='ready'] .model-fallback {
+    display: none;
+  }
+</style>

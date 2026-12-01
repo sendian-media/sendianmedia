@@ -44,8 +44,12 @@ export const ChannelSchema = z.object({
   id: z.string().regex(SLUG_RE),
   en: z.string().min(1),
   ar: z.string().min(1),
+  contrastEn: z.string().min(1),
+  contrastAr: z.string().min(1),
   descriptionEn: z.string().min(1),
   descriptionAr: z.string().min(1),
+  brokenEn: z.string().min(1),
+  brokenAr: z.string().min(1),
 });
 export type ChannelRecord = z.infer<typeof ChannelSchema>;
 

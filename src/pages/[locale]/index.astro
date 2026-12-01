@@ -11,7 +11,7 @@ import PhilosophySection from '../../components/home/PhilosophySection.astro';
 import OmnichannelExplorer from '../../components/home/OmnichannelExplorer.astro';
 import IntegratedFeature from '../../components/home/IntegratedFeature.astro';
 import ProcessGrid from '../../components/home/ProcessGrid.astro';
-import ProjectCard from '../../components/portfolio/ProjectCard.astro';
+import WorkSlider from '../../components/home/WorkSlider.astro';
 import ServiceRow from '../../components/services/ServiceRow.astro';
 import ActionLink from '../../components/shared/ActionLink.astro';
 import SectionHeading from '../../components/shared/SectionHeading.astro';
@@ -42,31 +42,7 @@ const highlightedServices = [0, 1, 6, 4, 2, 10]
   <HeroSection locale={locale} />
   <TickerStrip locale={locale} />
 
-  <section class="wrap section" id="work">
-    <div class="section-top">
-      <SectionHeading
-        locale={locale}
-        eyebrow={`01 / ${tr(locale, 'SELECTED WORK', 'مختارات الأعمال')}`}
-        titleEn="Ideas, made real."
-        titleAr="أفكار تتحول إلى واقع."
-        descEn="Explore the disciplines and industries that shape our work."
-        descAr="استكشف التخصصات والقطاعات التي تشكل أعمالنا."
-      />
-      <ActionLink
-        href={localePath(locale, 'work')}
-        label={tr(locale, 'All projects', 'جميع المشاريع')}
-        className="text-link"
-      />
-    </div>
-    <div class="work-grid selected">
-      {featuredProjects.length > 0 ? (
-        featuredProjects.map((project) => <ProjectCard locale={locale} project={project} />)
-      ) : (
-        <p>{tr(locale, 'Approved projects will be published here.', 'ستنشر المشاريع المعتمدة هنا.')}</p>
-      )}
-    </div>
-  </section>
-
+  <WorkSlider locale={locale} projects={featuredProjects} />
   <PhilosophySection locale={locale} />
   <OmnichannelExplorer locale={locale} eyebrowNumber="03" />
 

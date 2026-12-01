@@ -7,7 +7,7 @@ export interface Props {
 }
 
 const { locale } = Astro.props;
-const items: readonly [string, string][] = [
+const terms: readonly [string, string][] = [
   ['STRATEGY', 'الاستراتيجية'],
   ['DESIGN', 'التصميم'],
   ['DIGITAL', 'الرقمية'],
@@ -16,11 +16,158 @@ const items: readonly [string, string][] = [
 ];
 ---
 
-<div class="ticker wrap">
-  {items.map(([en, ar], index) => (
-    <>
-      {index > 0 && <i />}
-      <span>{tr(locale, en, ar)}</span>
-    </>
-  ))}
-</div>
+<section class="ticker" aria-label={tr(locale, 'Our disciplines', 'تخصصاتنا')}>
+  <div class="ticker-track" data-marquee-track>
+    {['a', 'b', 'c'].map((key) => (
+      <div class="ticker-group" data-marquee-group={key} aria-hidden={key !== 'a' ? 'true' : undefined}>
+        {terms.map(([en, ar]) => (
+          <div class="ticker-card">
+            <span class="ticker-term">{tr(locale, en, ar)}</span>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const track = document.querySelector<HTMLElement>('[data-marquee-track]');
+  const marquee = track?.closest<HTMLElement>('.ticker');
+  const group = track?.querySelector<HTMLElement>('[data-marquee-group="a"]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (marquee && track && group) {
+    let offset = 0;
+    let velocity = 0;
+    let lastScroll = window.scrollY;
+    let lastTime = 0;
+    let visible = false;
+    let raf = 0;
+    let period = group.getBoundingClientRect().width;
+    const direction = getComputedStyle(marquee).direction === 'rtl' ? 1 : -1;
+
+    function tick(now: number) {
+      const delta = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
+      lastTime = now;
+      velocity *= Math.pow(0.9, delta * 60);
+      if (period > 0) {
+        offset = (((offset + (0.55 + velocity) * delta * 60) % period) + period) % period;
+        track!.style.transform = `translateX(${direction * offset}px)`;
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      cancelAnimationFrame(raf);
+      lastTime = 0;
+      marquee!.dataset.enhanced = String(!reduced.matches);
+      const running = visible && !document.hidden && !reduced.matches;
+      marquee!.dataset.running = String(running);
+      if (reduced.matches) {
+        offset = 0;
+        velocity = 0;
+        track!.style.removeProperty('transform');
+      }
+      if (running) raf = requestAnimationFrame(tick);
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        velocity += (window.scrollY - lastScroll) * 0.012;
+        lastScroll = window.scrollY;
+      },
+      { passive: true },
+    );
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', sync);
+    new ResizeObserver(() => {
+      period = group!.getBoundingClientRect().width;
+    }).observe(group);
+    new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+      sync();
+    }).observe(marquee);
+    sync();
+  }
+</script>
+
+<style>
+  .ticker {
+    --card-gap: 2vw;
+    overflow: hidden;
+    padding-block: 24px;
+    background: var(--ink);
+  }
+
+  .ticker-track,
+  .ticker-group {
+    display: flex;
+    width: max-content;
+    align-items: center;
+  }
+
+  .ticker-group {
+    gap: var(--card-gap);
+    padding-inline-end: var(--card-gap);
+    flex-shrink: 0;
+  }
+
+  .ticker-card {
+    width: max(180px, 17vw);
+    aspect-ratio: 17 / 10;
+    padding: 1px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    background: linear-gradient(240deg, #080808 9%, #313131 45%, #000);
+  }
+
+  .ticker-term {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    border-radius: 2px;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--heading);
+    font-size: clamp(1.1rem, 1.65vw, 1.65rem);
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .ticker:not([data-enhanced='true']) .ticker-track {
+    width: 100%;
+  }
+
+  .ticker:not([data-enhanced='true']) .ticker-group:not([data-marquee-group='a']) {
+    display: none;
+  }
+
+  .ticker:not([data-enhanced='true']) .ticker-group[data-marquee-group='a'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    padding-inline: 20px;
+  }
+
+  @media (max-width: 991px) {
+    .ticker-card {
+      width: max(180px, 34vw);
+      aspect-ratio: 17 / 11;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .ticker {
+      --card-gap: 16px;
+    }
+
+    .ticker-card {
+      width: 50vw;
+      aspect-ratio: 25 / 17;
+    }
+  }
+</style>

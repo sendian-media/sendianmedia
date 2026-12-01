@@ -4,7 +4,6 @@ import type { AppConfig } from '../schemas/config.ts';
 import type { Locale } from '../schemas/content.ts';
 import { htmlDir, localePath, oppositeLocale, tr } from '../lib/localization/index.ts';
 import { buildOrganizationJsonLd, findCounterpartRoute, type RouteEntry } from '../lib/seo/index.ts';
-import PreviewBanner from '../components/layout/PreviewBanner.astro';
 import SiteHeader, { type NavItem } from '../components/layout/SiteHeader.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import AnalyticsConsent from '../components/navigation/AnalyticsConsent.astro';
@@ -88,7 +87,6 @@ const navItems = allNavItems.filter(
     <a class="skip" href="#main">
       {tr(locale, 'Skip to content', 'انتقل للمحتوى')}
     </a>
-    <PreviewBanner locale={locale} mode={config.mode} />
     <SiteHeader locale={locale} currentPath={path} navItems={navItems} counterpartPath={counterpart?.path ?? ''} />
     <main id="main">
       <slot />

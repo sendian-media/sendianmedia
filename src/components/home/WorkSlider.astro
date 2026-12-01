@@ -1,0 +1,505 @@
+---
+/**
+ * "Selected work" section cloned from trymeridian.com's case-study slider
+ * (owner-approved). Geometry, spacing, card anatomy and controls follow the
+ * source; colors, type and content stay Sendian.
+ */
+import type { Locale, ResolvedProject } from '../../schemas/content.ts';
+import { localePath, tr } from '../../lib/localization/index.ts';
+import DemoBadge from '../shared/DemoBadge.astro';
+
+export interface Props {
+  locale: Locale;
+  projects: ResolvedProject[];
+}
+
+const { locale, projects } = Astro.props;
+
+const read = (project: ResolvedProject) => ({
+  client: locale === 'ar' ? project.client.name.ar : project.client.name.en,
+  industry: locale === 'ar' ? project.client.industry.ar : project.client.industry.en,
+  tagline: locale === 'ar' ? project.translations.ar.tagline : project.translations.en.tagline,
+  alt: locale === 'ar' ? project.primaryAsset.alt.ar : project.primaryAsset.alt.en,
+});
+
+// Two copies: the strip starts on the second one so a card peeks on each side.
+const copies = ['b', 'a'] as const;
+---
+
+<section class="work-section" id="work">
+  <header class="work-header">
+    <h2 class="work-title" data-work-reveal>
+      {tr(locale, 'Sendian makes the idea do the selling.', 'سنديان تجعل الفكرة هي التي تبيع.')}
+    </h2>
+  </header>
+
+  <div class="work-slider">
+    <div
+      class="work-viewport"
+      data-work-slider
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={tr(locale, 'Selected projects', 'مشاريع مختارة')}
+      tabindex="0"
+    >
+      <div class="work-track">
+        {copies.map((copy) => (
+          <ul class="work-group" data-work-group={copy} aria-hidden={copy === 'a' ? 'true' : undefined}>
+            {projects.map((project, index) => {
+              const { client, industry, tagline, alt } = read(project);
+              return (
+                <li class="work-slide">
+                  <a href={localePath(locale, `work/${project.id}`)} tabindex={copy === 'a' ? -1 : undefined}>
+                    <div class="work-media">
+                      <img
+                        src={project.primaryAsset.path}
+                        width={project.primaryAsset.width}
+                        height={project.primaryAsset.height}
+                        alt={copy === 'a' ? '' : alt}
+                        loading={index < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        data-parallax
+                      />
+                      {project.isDemo && <DemoBadge locale={locale} />}
+                    </div>
+                    <div class="work-copy">
+                      <h3>{tagline}</h3>
+                      <p class="work-meta">
+                        <span>{client}</span>
+                        <span class="work-dot" aria-hidden="true" />
+                        <span>{industry}</span>
+                      </p>
+                    </div>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
+    </div>
+
+    <div class="work-arrows">
+      <button type="button" data-work-prev aria-label={tr(locale, 'Previous project', 'المشروع السابق')}>
+        <svg viewBox="0 0 21 20" fill="none" aria-hidden="true">
+          <path
+            d="M10.5 15.833 4.667 10 10.5 4.167M16.333 10H4.667"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button type="button" data-work-next aria-label={tr(locale, 'Next project', 'المشروع التالي')}>
+        <svg viewBox="0 0 21 20" fill="none" aria-hidden="true">
+          <path
+            d="M10.5 4.167 16.333 10 10.5 15.833M4.667 10h11.666"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="work-cta">
+    <a href={localePath(locale, 'work')}>{tr(locale, 'All projects', 'جميع المشاريع')}</a>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.work-section');
+  const viewport = section?.querySelector<HTMLElement>('[data-work-slider]');
+  const title = section?.querySelector<HTMLElement>('[data-work-reveal]');
+  const track = section?.querySelector<HTMLElement>('[data-work-group="b"]');
+
+  if (section && viewport && title && track) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const rtl = getComputedStyle(viewport).direction === 'rtl';
+    const norm = () => (rtl ? -viewport.scrollLeft : viewport.scrollLeft);
+    const setNorm = (value: number) => {
+      viewport.scrollLeft = rtl ? -value : value;
+    };
+
+    // Heading reveal: scale 1.2 -> 1 with a fade, once, when scrolled into view.
+    const reveal = () => {
+      section.dataset.revealView = 'in';
+    };
+    section.dataset.revealView = 'pending';
+    if (reduced.matches) {
+      reveal();
+    } else {
+      new IntersectionObserver(
+        ([entry]) => {
+          if (entry?.isIntersecting) reveal();
+        },
+        { threshold: 0.4 },
+      ).observe(title);
+    }
+
+    const slides = [...viewport.querySelectorAll<HTMLElement>('.work-slide')];
+    const images = slides.map((slide) => slide.querySelector<HTMLImageElement>('[data-parallax]'));
+    section.dataset.enhanced = 'true';
+    const step = () => {
+      const first = slides[0];
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return first ? first.getBoundingClientRect().width + gap : 0;
+    };
+    // One full copy of the list. Used to wrap the strip without a visible seam.
+    let period = step() * (slides.length / 2);
+
+    const place = () => {
+      period = step() * (slides.length / 2);
+      setNorm(period);
+    };
+    place();
+
+    const wrap = () => {
+      const position = norm();
+      if (position < period * 0.5) setNorm(position + period);
+      else if (position > period * 1.5) setNorm(position - period);
+    };
+    viewport.addEventListener(
+      'scroll',
+      () => {
+        wrap();
+        queueParallax();
+      },
+      { passive: true },
+    );
+
+    // Only the centred card keeps full-strength copy; the peeking neighbours
+    // fade, which is how the source's parallax reads at rest.
+    const copies_ = slides.map((slide) => slide.querySelector<HTMLElement>('.work-copy'));
+    let raf = 0;
+    function update() {
+      raf = 0;
+      const box = viewport!.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      slides.forEach((slide, index) => {
+        const rect = slide.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center) / rect.width;
+        const copy = copies_[index];
+        if (copy) copy.style.opacity = String(Math.max(0, 1 - distance * 2));
+        const img = images[index];
+        if (img && !reduced.matches) {
+          const offset = Math.max(-1, Math.min(1, (rect.left + rect.width / 2 - center) / box.width));
+          img.style.transform = `translateX(${offset * -6}%)`;
+        }
+      });
+    }
+    function queueParallax() {
+      if (!raf) raf = requestAnimationFrame(update);
+    }
+    window.addEventListener('resize', () => {
+      place();
+      queueParallax();
+    });
+    update();
+
+    const go = (direction: number) => viewport.scrollBy({ left: direction * step(), behavior: 'smooth' });
+    section.querySelector('[data-work-prev]')?.addEventListener('click', () => go(rtl ? 1 : -1));
+    section.querySelector('[data-work-next]')?.addEventListener('click', () => go(rtl ? -1 : 1));
+
+    // Pointer drag-to-scroll; a real drag suppresses the click that follows it.
+    let dragging = false;
+    let dragged = false;
+    let startX = 0;
+    let startScroll = 0;
+    viewport.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      dragging = true;
+      dragged = false;
+      startX = event.clientX;
+      startScroll = viewport.scrollLeft;
+    });
+    window.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      const delta = event.clientX - startX;
+      if (Math.abs(delta) > 5) dragged = true;
+      viewport.scrollLeft = startScroll - delta;
+    });
+    window.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+    viewport.addEventListener(
+      'click',
+      (event) => {
+        if (dragged) {
+          event.preventDefault();
+          dragged = false;
+        }
+      },
+      true,
+    );
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) images.forEach((img) => img?.style.removeProperty('transform'));
+      queueParallax();
+    });
+  }
+</script>
+
+<style>
+  .work-section {
+    /* Card width follows the section's content box, so it matches the page grid. */
+    container-type: inline-size;
+    --slide-gap: 20px;
+    --slide-w: calc((100cqi - var(--slide-gap)) / 2);
+    position: relative;
+    overflow-x: clip;
+    width: min(100%, 1600px);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    padding-block: 68px;
+  }
+
+  .work-header {
+    max-width: 456px;
+    margin-bottom: 60px;
+  }
+
+  .work-title {
+    font-size: clamp(2.5rem, 3.47vw, 3.125rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+  }
+
+  html[lang='ar'] .work-title {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  .work-title {
+    transition:
+      opacity 0.9s cubic-bezier(0.3, 0.6, 0.2, 1),
+      transform 0.9s cubic-bezier(0.3, 0.6, 0.2, 1);
+  }
+
+  [data-enhanced][data-reveal-view='pending'] .work-title {
+    opacity: 0;
+    transform: scale(1.2);
+    transform-origin: center top;
+  }
+
+  .work-slider {
+    position: relative;
+  }
+
+  .work-viewport {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    cursor: grab;
+  }
+
+  .work-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .work-viewport:active {
+    cursor: grabbing;
+  }
+
+  .work-viewport:focus-visible {
+    outline: none;
+  }
+
+  .work-track {
+    display: flex;
+    gap: var(--slide-gap);
+    width: max-content;
+    /* Half the leftover width on each side centres the first card. */
+    padding-inline: calc((100cqw - var(--slide-w)) / 2);
+  }
+
+  .work-group {
+    display: flex;
+    gap: var(--slide-gap);
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .work-slide {
+    width: var(--slide-w);
+    flex-shrink: 0;
+    scroll-snap-align: center;
+  }
+
+  .work-media {
+    position: relative;
+    aspect-ratio: 690 / 384;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--graphite);
+    padding-block-start: 8px;
+    padding-inline-start: 8px;
+  }
+
+  .work-media img {
+    width: 112%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0, 0, 0, 1);
+  }
+
+  .work-slide a:hover .work-media img,
+  .work-slide a:focus-visible .work-media img {
+    transform: translateX(-6%) scale(1.02);
+  }
+
+  .work-media :global(.demo-tag) {
+    position: absolute;
+    top: 20px;
+    inset-inline-start: 20px;
+  }
+
+  .work-copy {
+    margin-top: 40px;
+  }
+
+  .work-copy h3 {
+    font-size: clamp(1.5rem, 2.38vw, 2.145rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+  }
+
+  html[lang='ar'] .work-copy h3 {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+
+  .work-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html[lang='ar'] .work-meta {
+    font-size: 13px;
+  }
+
+  .work-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    background: var(--accent);
+  }
+
+  .work-arrows {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    /* Sits on the card title row: image height + 40, as in the source. */
+    top: calc(var(--slide-w) * 0.5565 + 40px);
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  [data-enhanced] .work-arrows {
+    display: flex;
+  }
+
+  [data-enhanced] .work-copy {
+    transition: opacity 0.3s linear;
+  }
+
+  .work-arrows button {
+    pointer-events: auto;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 10px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--orange);
+    color: var(--fg);
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+
+  .work-arrows button:hover {
+    background: var(--accent);
+    color: var(--ink);
+  }
+
+  html[lang='ar'] .work-arrows svg {
+    transform: scaleX(-1);
+  }
+
+  .work-arrows svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .work-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 60px;
+  }
+
+  .work-cta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 43px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.32;
+    transition: background 0.2s;
+  }
+
+  .work-cta a:hover {
+    background: var(--fg);
+  }
+
+  @media (max-width: 1023px) {
+    .work-section {
+      --slide-gap: 10px;
+      --slide-w: calc((100cqi - var(--slide-gap)) / 1.2);
+      padding-block: 48px;
+    }
+
+    .work-header {
+      margin-bottom: 40px;
+    }
+
+    .work-media {
+      border-radius: 4px;
+    }
+
+    .work-copy {
+      margin-top: 24px;
+    }
+
+    .work-meta {
+      margin-top: 16px;
+    }
+
+    .work-arrows,
+    [data-enhanced] .work-arrows {
+      display: none;
+    }
+
+    .work-cta {
+      margin-top: 40px;
+    }
+  }
+</style>

@@ -12,3 +12,5 @@ studio/dist/
 studio/.sanity/
 studio/node_modules/
 project-documentation/
+.DS_Store
+__pycache__/

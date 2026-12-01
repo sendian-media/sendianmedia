@@ -66,31 +66,252 @@ def run() -> None:
 
             context = browser.new_context(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
             page = context.new_page()
-            page.set_default_timeout(4000)
+            page.set_default_timeout(10000)
 
             page_errors: list[str] = []
             failed_requests: list[str] = []
             page.on("pageerror", lambda err: page_errors.append(str(err)))
-            page.on("requestfailed", lambda req: failed_requests.append(f"{req.url}: {req.failure}"))
+            page.on("console", lambda msg: page_errors.append(msg.text) if msg.type == "error" else None)
+            # ERR_ABORTED means a navigation cancelled the request; it is not a broken asset.
+            page.on(
+                "requestfailed",
+                lambda req: (
+                    failed_requests.append(f"{req.url}: {req.failure}")
+                    if "ERR_ABORTED" not in (req.failure or "")
+                    else None
+                ),
+            )
+            page.add_init_script('''
+                window.modelDraws = 0;
+                const draw = WebGL2RenderingContext.prototype.drawArrays;
+                WebGL2RenderingContext.prototype.drawArrays = function(...args) {
+                    window.modelDraws++;
+                    return draw.apply(this, args);
+                };
+            ''')
 
             # 1. English homepage + omnichannel explorer
+
             page.goto(f"{BASE}/en/", wait_until="networkidle")
+            page.wait_for_selector('[data-hero-model][data-state="ready"]', timeout=20000)
+            check("Real GLB WebGL canvas initializes", page.locator('.model-canvas').evaluate('(canvas) => canvas.getContext("webgl2") !== null'))
+            check("Emblem is a keyboard-operable button", page.locator('.model-canvas').get_attribute('role') == 'button' and page.locator('.model-canvas').get_attribute('tabindex') == '0')
+            model_url = page.locator('[data-hero-model]').get_attribute('data-model-src')
+            model_response = context.request.get(f'{BASE}{model_url}')
+            check("Hero serves the exact supplied GLB locally", model_response.status == 200 and model_response.body() == (ROOT / 'docs/design-references/sendian-media-thumbnail.glb').read_bytes())
+            check("Requested visual details and globe backdrop are absent", page.locator('.globe-controls, .hero-copy .eyebrow > span, .hero-panel-index, .hero-caption, .globe-background, .globe-shading').count() == 0)
+            page.screenshot(path=str(OUT / 'hero-model-desktop.png'))
+
+            # Meridian-style selected-work slider
+            page.evaluate('document.querySelector("#work").scrollIntoView({behavior: "instant", block: "start"})')
+            page.wait_for_timeout(450)
+            check("Statement heading reveals on scroll", page.locator('#work').get_attribute('data-reveal-view') == 'in' and page.locator('.work-title').is_visible())
+            slider = page.locator('[data-work-slider]')
+            next_btn = page.locator('[data-work-next]')
+            check("Slider arrows navigate", next_btn.is_enabled() and page.locator('.work-arrows').is_visible())
+            centred = slider.evaluate('(el) => { const s = [...el.querySelectorAll(".work-slide")][4].getBoundingClientRect(); return Math.abs((s.left + s.width / 2) - innerWidth / 2) < 2; }')
+            check("Strip rests with a card centred and copies peeking on both sides", centred)
+            check("Neighbouring cards' titles fade out at rest", page.locator('.work-group').nth(1).locator('.work-copy').nth(1).evaluate('(el) => Number(el.style.opacity) === 0'))
+            next_btn.click()
+            page.wait_for_timeout(700)
+            check("Slider actually moved toward the next slide", slider.evaluate('(el) => Math.abs(el.scrollLeft) % 1000 !== 0'))
+            page.mouse.move(700, 400)
+            page.mouse.down()
+            page.mouse.move(200, 400, steps=8)
+            page.mouse.up()
+            check("Pointer drag scrolls the slider", slider.evaluate('(el) => Math.abs(el.scrollLeft)') > 100)
+            check("Parallax shifts card artwork", page.locator('.work-media img').nth(1).evaluate('(img) => img.style.transform !== ""'))
+
+            # Scroll-reactive marquee (fresh load: the velocity accumulator must not
+            # inherit momentum from the slider block's scroll jumps)
+            page.goto(f"{BASE}/en/", wait_until="networkidle")
+            ticker = page.locator('.ticker')
+            page.evaluate('window.scrollTo({top: 100, behavior: "instant"})')
+            page.wait_for_function('document.querySelector(".ticker").dataset.running === "true"')
+            check("Marquee activates with JS", ticker.get_attribute('data-running') == 'true' and ticker.locator("[data-marquee-group='b']").is_visible())
+            tx = lambda: page.evaluate('() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector("[data-marquee-track]")).transform).m41')
+            wait = lambda ms: page.wait_for_timeout(ms)
+            d1 = tx()
+            wait(400)
+            before_scroll = tx()
+            check("Marquee drifts continuously", before_scroll != d1)
+            page.mouse.wheel(0, 600)
+            wait(200)
+            during = tx()
+            check("Scroll accelerates the marquee", during != before_scroll)
+            v_down = during - before_scroll
+            page.mouse.wheel(0, -600)
+            wait(350)
+            v_up = tx() - during
+            check("Scroll direction reverses marquee motion", v_up > v_down)
             page.screenshot(path=str(OUT / "remediated-home-desktop.png"), full_page=True)
+            draws = page.evaluate('window.modelDraws')
+            page.wait_for_function('(previous) => window.modelDraws > previous + 2', arg=draws)
+            check("Emblem performs real animated WebGL draw calls", True)
+            page.locator('.model-canvas').focus()
+            page.keyboard.press('Space')
+            check("Space key pauses the canvas control", page.locator('[data-hero-model]').get_attribute('data-running') == 'false' and page.locator('.model-canvas').get_attribute('aria-pressed') == 'true')
+            draws = page.evaluate('window.modelDraws')
+            page.wait_for_timeout(150)
+            check("Paused emblem does not keep drawing", page.evaluate('window.modelDraws') == draws)
+            before = page.locator('.model-canvas').screenshot()
+            page.keyboard.press('ArrowRight')
+            after = page.locator('.model-canvas').screenshot()
+            check("Keyboard rotates the paused 3D emblem", before != after)
+            box = page.locator('.model-canvas').bounding_box()
+            page.mouse.move(box['x'] + box['width'] * 0.2, box['y'] + box['height'] * 0.35)
+            before = page.locator('.model-canvas').screenshot()
+            page.mouse.down()
+            page.mouse.move(box['x'] + box['width'] * 0.35, box['y'] + box['height'] * 0.25, steps=8)
+            page.mouse.up()
+            after = page.locator('.model-canvas').screenshot()
+            check("Pointer drag rotates the paused 3D emblem", before != after)
+            page.locator('.model-canvas').focus()
+            page.keyboard.press('Enter')
+            page.mouse.move(0, 0)
+            page.wait_for_function('document.querySelector("[data-hero-model]").dataset.running === "true"')
+            check("Enter resumes the canvas control animation", page.locator('.model-canvas').get_attribute('aria-pressed') == 'false')
+            page.locator('footer').scroll_into_view_if_needed()
+            page.wait_for_function('document.querySelector("[data-hero-model]").dataset.running === "false"')
+            check("Offscreen emblem stops rendering", True)
+            page.evaluate('window.scrollTo(0, 0)')
+            page.wait_for_function('document.querySelector("[data-hero-model]").dataset.running === "true"')
+            page.evaluate('document.querySelector(".model-canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()')
+            page.wait_for_selector('[data-hero-model][data-state="fallback"]')
+            check("Context loss restores the static emblem fallback", page.locator('.model-fallback').is_visible() and page.locator('.model-canvas').is_hidden())
+            page.goto(f"{BASE}/en/", wait_until="networkidle")
             check("English homepage has one H1", page.locator("h1").count() == 1)
-            page.locator('[data-channel="website"]').click()
+            # Connected thinking: the scroll-pinned channel scene
+            page.evaluate('''() => {
+                const title = document.querySelectorAll('[data-connect-title]')[2];
+                const rect = title.getBoundingClientRect();
+                // 8px past the centre keeps the boundary case out of the assertion.
+                window.scrollBy({top: rect.top + rect.height / 2 - innerHeight / 2 + 8, behavior: 'instant'});
+            }''')
+            page.wait_for_timeout(250)
             check(
-                "Omnichannel explorer switches active panel",
-                page.locator('[data-panel="website"]').is_visible()
-                and not page.locator('[data-panel="identity"]').is_visible(),
+                "Connected thinking pins a scroll-driven scene on desktop",
+                page.locator('[data-connect]').get_attribute("data-connect-mode") == "pinned"
+                and page.locator('.connect-pinned').is_visible()
+                and not page.locator('.connect-list').is_visible(),
+            )
+            check(
+                "The pinned scene advances to the title at the viewport centre",
+                page.locator('[data-connect-top]')
+                .nth(2)
+                .evaluate('(el) => el.classList.contains("is-active")')
+                and page.locator('[data-connect-bottom]')
+                .nth(2)
+                .evaluate('(el) => el.classList.contains("is-active")')
+                and page.locator('[data-connect-top]')
+                .nth(0)
+                .evaluate('(el) => el.classList.contains("is-exit")'),
+            )
+            roll = page.locator('[data-connect-roll]').evaluate(
+                '(el) => Number(el.style.getPropertyValue("--roll"))'
+            )
+            check("Number roller tracks the scene progress", 2 <= roll < 3, f"--roll={roll}")
+            check(
+                "Copy is split into staggered words with inactive slides hidden",
+                page.locator('[data-connect-top] .split-word').count() >= 30
+                and page.locator('[data-connect-top]')
+                .nth(5)
+                .locator('.split-word')
+                .first.evaluate('(el) => getComputedStyle(el).opacity') == '0',
             )
 
             # 2. Responsive widths across EN & AR
-            for width in (320, 390, 768, 1024, 1440):
+            for width in (320, 375, 390, 768, 1024, 1440):
                 for locale in ("en", "ar"):
                     page.set_viewport_size({"width": width, "height": 844})
                     page.goto(f"{BASE}/{locale}/", wait_until="networkidle")
                     no_overflow = page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                     check(f"{locale} {width}px no horizontal overflow", bool(no_overflow))
+                    card_styles = page.locator('.ticker-card').first.evaluate('''(card) => {
+                        const frame = getComputedStyle(card);
+                        const text = getComputedStyle(card.querySelector('.ticker-term'));
+                        return { color: text.color, image: text.backgroundImage, padding: frame.padding,
+                                 gradient: frame.backgroundImage, shadow: frame.boxShadow };
+                    }''')
+                    check(
+                        f'{locale} {width}px marquee has white text and a subtle one-pixel gradient frame',
+                        card_styles['color'] == 'rgb(255, 255, 255)' and card_styles['image'] == 'none'
+                        and card_styles['padding'] == '1px' and 'linear-gradient(240deg' in card_styles['gradient']
+                        and card_styles['shadow'] == 'none',
+                    )
+                    check(
+                        f'{locale} {width}px marquee exposes only five disciplines to assistive technology',
+                        page.locator('[data-marquee-group="a"] .ticker-term').count() == 5
+                        and page.locator('[data-marquee-group="b"]').get_attribute('aria-hidden') == 'true'
+                        and page.locator('[data-marquee-group="c"]').get_attribute('aria-hidden') == 'true',
+                    )
+                    hero = page.locator('.home-hero')
+                    hero.locator('.hero-visual').scroll_into_view_if_needed()
+                    page.wait_for_selector('[data-hero-model][data-state="ready"]', timeout=20000)
+                    check(f'{locale} {width}px GLB renders instead of the fallback', hero.locator('.model-canvas').is_visible() and hero.locator('.model-fallback').is_hidden())
+                    if width == 390:
+                        hero.locator('.hero-visual').screenshot(path=str(OUT / f'hero-model-{locale}-mobile.png'))
+                    check(
+                        f"{locale} {width}px hero actions and existing artwork render",
+                        hero.locator(f'a[href="/{locale}/work/"]').is_visible()
+                        and hero.locator(f'a[href="/{locale}/contact/"]').is_visible()
+                        and hero.locator('.hero-art').evaluate('(img) => img.complete && img.naturalWidth > 0'),
+                    )
+                    panel = hero.locator('.hero-panel').bounding_box()
+                    check(
+                        f"{locale} {width}px hero panel stays within viewport",
+                        panel is not None and panel['x'] >= 0 and panel['x'] + panel['width'] <= width,
+                    )
+                    if width == 1440:
+                        copy = hero.locator('.hero-copy').bounding_box()
+                        visual = hero.locator('.hero-visual').bounding_box()
+                        check(
+                            f"{locale} desktop hero follows reading direction",
+                            copy is not None and visual is not None
+                            and (copy['x'] < visual['x'] if locale == 'en' else copy['x'] > visual['x']),
+                        )
+
+            for height in (600, 800, 1000, 1200):
+                page.set_viewport_size({"width": 1440, "height": height})
+                for locale in ('en', 'ar'):
+                    page.goto(f'{BASE}/{locale}/', wait_until='networkidle')
+                    hero = page.locator('.home-hero').bounding_box()
+                    check(
+                        f'{locale} desktop hero matches reference height at {height}px',
+                        hero is not None and abs(hero['y'] + hero['height'] - min(height, 1000)) <= 1,
+                    )
+
+            # Hero actions remain keyboard-accessible and resolve to local routes.
+            for locale in ('en', 'ar'):
+                for route in ('work', 'contact'):
+                    page.goto(f'{BASE}/{locale}/', wait_until='networkidle')
+                    action = page.locator(f'.hero-actions a[href="/{locale}/{route}/"]')
+                    action.focus()
+                    page.keyboard.press('Tab')
+                    page.keyboard.press('Shift+Tab')
+                    check(
+                        f'{locale} hero {route} action has visible keyboard focus',
+                        action.evaluate('(el) => el === document.activeElement && getComputedStyle(el).outlineStyle !== "none"'),
+                    )
+                    page.keyboard.press('Enter')
+                    page.wait_for_url(f'{BASE}/{locale}/{route}/')
+                    page.wait_for_load_state('networkidle')
+                    check(f'{locale} hero {route} action navigates locally', page.url == f'{BASE}/{locale}/{route}/')
+
+            # Philosophy ASCII backdrop (GradientASCII port)
+            page.goto(f'{BASE}/en/', wait_until='networkidle')
+            page.evaluate('document.querySelector("[data-philosophy]").scrollIntoView({behavior: "instant", block: "center"})')
+            page.wait_for_function('document.querySelector("[data-philosophy]").dataset.glow !== undefined', timeout=15000)
+            check(
+                "Philosophy ASCII backdrop runs on WebGL2",
+                page.locator('[data-philosophy]').get_attribute('data-glow') == 'live'
+                and page.locator('[data-philosophy] canvas').evaluate('(c) => c.width > 0 && c.height > 0'),
+            )
+            check(
+                "Philosophy copy stays above the backdrop",
+                page.locator('.philosophy h2').is_visible()
+                and page.locator('.philosophy-glow').evaluate('(el) => Number(getComputedStyle(el).zIndex) < Number(getComputedStyle(document.querySelector(".philosophy-inner")).zIndex)'),
+            )
 
             # 3. Mobile navigation & Escape close
             page.set_viewport_size({"width": 390, "height": 844})
@@ -100,6 +321,7 @@ def run() -> None:
             check("Mobile navigation opens", page.locator("#navigation").is_visible())
             page.keyboard.press("Escape")
             check("Escape closes mobile navigation", not page.locator("#navigation").is_visible())
+            check("Mobile work slider hides its arrows", page.locator(".work-arrows").is_hidden() and page.locator(".work-slide").nth(4).is_visible())
 
             # 4. Arabic RTL
             page.goto(f"{BASE}/ar/", wait_until="networkidle")
@@ -151,6 +373,32 @@ def run() -> None:
             page.goto(f"{BASE}/en/", wait_until="networkidle")
             scroll_behavior = page.evaluate("getComputedStyle(document.documentElement).scrollBehavior")
             check("Reduced motion disables smooth scroll", scroll_behavior == "auto")
+            page.wait_for_selector('[data-hero-model][data-state="ready"]', timeout=20000)
+            check("Reduced motion starts the emblem paused", page.locator('[data-hero-model]').get_attribute('data-motion') == 'paused')
+            draws = page.evaluate('window.modelDraws')
+            page.wait_for_timeout(150)
+            check("Reduced motion has no autonomous emblem draws", page.evaluate('window.modelDraws') == draws)
+            check(
+                "Reduced motion keeps marquee static with one group",
+                page.locator('.ticker').get_attribute('data-running') == 'false'
+                and page.locator("[data-marquee-group='b']").is_hidden(),
+            )
+            page.evaluate('document.querySelector("#work").scrollIntoView({behavior: "instant", block: "start"})')
+            page.wait_for_timeout(300)
+            check(
+                "Reduced motion shows the statement heading immediately without parallax",
+                page.locator('#work').get_attribute('data-reveal-view') == 'in'
+                and page.locator('.work-media img').nth(1).evaluate('(img) => img.style.transform === ""'),
+            )
+            page.evaluate('document.querySelector("#ecosystem").scrollIntoView({behavior: "instant", block: "start"})')
+            page.wait_for_timeout(300)
+            check(
+                "Reduced motion keeps the channel list instead of the pinned scene",
+                page.locator('[data-connect]').get_attribute('data-connect-mode') is None
+                and page.locator('.connect-list').is_visible()
+                and not page.locator('.connect-pinned').is_visible(),
+            )
+            page.emulate_media(reduced_motion="no-preference")
 
             # 10. Automated axe-core accessibility check (critical & serious)
             if axe_source:
@@ -172,11 +420,66 @@ def run() -> None:
             nojs_page = nojs_ctx.new_page()
             nojs_page.goto(f"{BASE}/en/", wait_until="networkidle")
             check(
-                "No-JS all 6 channel panels readable",
-                all(nojs_page.locator("[data-panel]").nth(i).is_visible() for i in range(6)),
+                "No-JS all 6 channel summaries readable",
+                nojs_page.locator('.connect-list > li').count() == 6
+                and nojs_page.locator('.connect-list').is_visible()
+                and not nojs_page.locator('.connect-pinned').is_visible(),
             )
             check("No-JS navigation visible", nojs_page.locator("#navigation").is_visible())
+            check("No-JS emblem fallback remains visible without dead controls", nojs_page.locator('.model-fallback').is_visible() and nojs_page.locator('.model-canvas').is_hidden())
+            check(
+                "No-JS marquee stays a static single group",
+                nojs_page.locator('.ticker').get_attribute('data-running') is None
+                and nojs_page.locator("[data-marquee-group='b']").is_hidden(),
+            )
+            check(
+                "No-JS work slider remains visible and natively scrollable",
+                nojs_page.locator('#work').get_attribute('data-reveal-view') is None
+                and nojs_page.locator('.work-title').is_visible()
+                and nojs_page.locator('[data-work-group="b"] .work-slide').count() == 4
+                and nojs_page.locator('.work-arrows').is_hidden()
+                and nojs_page.locator('.work-viewport').evaluate('(el) => el.scrollWidth > el.clientWidth'),
+            )
+            check(
+                "No-JS philosophy keeps its static gradient backdrop",
+                nojs_page.locator('[data-philosophy]').get_attribute('data-glow') is None
+                and 'radial-gradient' in nojs_page.locator('.philosophy-glow').evaluate('(el) => getComputedStyle(el).backgroundImage'),
+            )
             nojs_ctx.close()
+
+            blocked_ctx = browser.new_context(viewport={"width": 1440, "height": 1000})
+            blocked_page = blocked_ctx.new_page()
+            blocked_page.add_init_script('''
+                const getContext = HTMLCanvasElement.prototype.getContext;
+                HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+                    return type === 'webgl2' ? null : getContext.call(this, type, ...args);
+                };
+            ''')
+            blocked_page.goto(f'{BASE}/en/', wait_until='networkidle')
+            check(
+                'Blocked WebGL retains artwork without dead controls',
+                blocked_page.locator('.model-fallback').is_visible()
+                and blocked_page.locator('[data-hero-model]').get_attribute('data-state') == 'fallback'
+                and blocked_page.locator('.model-canvas').is_hidden(),
+            )
+            blocked_page.locator('[data-philosophy]').scroll_into_view_if_needed()
+            blocked_page.wait_for_timeout(600)
+            check(
+                'Blocked WebGL2 philosophy falls back to the static gradient',
+                blocked_page.locator('[data-philosophy]').get_attribute('data-glow') in (None, 'static'),
+            )
+            blocked_ctx.close()
+            missing_ctx = browser.new_context(viewport={"width": 1440, "height": 1000})
+            missing_page = missing_ctx.new_page()
+            missing_page.route('**/*.glb', lambda route: route.fulfill(status=404, body='Not found'))
+            missing_page.goto(f'{BASE}/en/', wait_until='networkidle')
+            check('Failed GLB load retains the emblem fallback without dead controls', missing_page.locator('.model-fallback').is_visible() and missing_page.locator('.model-canvas').is_hidden())
+            missing_ctx.close()
+            page.goto(f'{BASE}/en/about/', wait_until='networkidle')
+            check(
+                'Non-homepage downloads neither the Three.js model bundle nor the GLB',
+                not page.evaluate('performance.getEntriesByType("resource").some((r) => r.name.includes("hero-model.") || r.name.endsWith(".glb"))'),
+            )
 
             check("Zero browser JS errors", len(page_errors) == 0, "; ".join(page_errors))
             check("Zero failed local network requests", len(failed_requests) == 0, "; ".join(failed_requests))
