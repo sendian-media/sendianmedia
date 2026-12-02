@@ -13,6 +13,7 @@ import IntegratedFeature from '../../components/home/IntegratedFeature.astro';
 import ProcessGrid from '../../components/home/ProcessGrid.astro';
 import WorkSlider from '../../components/home/WorkSlider.astro';
 import SectionHeading from '../../components/shared/SectionHeading.astro';
+import PartnershipsSection from '../../components/home/PartnershipsSection.astro';
 import ContactCta from '../../components/shared/ContactCta.astro';
 
 export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
@@ -54,6 +55,8 @@ const featuredProjects = projects.filter((p) => p.featured);
     />
     <ProcessGrid locale={locale} />
   </section>
+
+  <PartnershipsSection locale={locale} />
 
   <ContactCta locale={locale} />
 </BaseLayout>

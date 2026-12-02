@@ -44,6 +44,22 @@
     "pass": true
   },
   {
+    "test": "Approach steps render every process stage",
+    "pass": true
+  },
+  {
+    "test": "Stage numerals are cropped by a short mask",
+    "pass": true
+  },
+  {
+    "test": "Stage numerals slide up into view once revealed",
+    "pass": true
+  },
+  {
+    "test": "Stage copy pairs a solid title with a gradient description",
+    "pass": true
+  },
+  {
     "test": "Header compacts when scrolling down",
     "pass": true
   },
@@ -550,6 +566,10 @@
     "pass": true
   },
   {
+    "test": "Arabic approach steps mirror the stage order",
+    "pass": true
+  },
+  {
     "test": "Service detail page navigates cleanly",
     "pass": true
   },
@@ -596,6 +616,10 @@
   },
   {
     "test": "Reduced motion starts the emblem paused",
+    "pass": true
+  },
+  {
+    "test": "Reduced motion leaves stage numerals in place without a reveal",
     "pass": true
   },
   {

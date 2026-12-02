@@ -1,4 +1,10 @@
 ---
+/**
+ * "Our approach" steps — component cloned from titangatequity.com
+ * `.process-section` → `.steps-container` (owner-authorized).
+ * Sendian content: one column per process step (the reference has four).
+ * Icons are drawn here; no third-party artwork or code is reused.
+ */
 import type { Locale } from '../../schemas/content.ts';
 import { processSteps } from '../../content/process.ts';
 import { tr } from '../../lib/localization/index.ts';
@@ -8,14 +14,218 @@ export interface Props {
 }
 
 const { locale } = Astro.props;
+
+const icons = [
+  // Understand — focus reticle
+  '<circle cx="12" cy="12" r="7.25"/><circle cx="12" cy="12" r="2.25"/><path d="M12 1.75v3M12 19.25v3M1.75 12h3M19.25 12h3"/>',
+  // Define — framed diamond
+  '<path d="M12 2.75 21.25 12 12 21.25 2.75 12Z"/><path d="M12 7.5v9M7.5 12h9"/>',
+  // Create — four-point star
+  '<path d="M12 2.75c.9 4.6 2.65 6.35 7.25 7.25-4.6.9-6.35 2.65-7.25 7.25-.9-4.6-2.65-6.35-7.25-7.25 4.6-.9 6.35-2.65 7.25-7.25Z"/>',
+  // Connect — linked nodes
+  '<circle cx="5" cy="17.5" r="2.5"/><circle cx="19" cy="6.5" r="2.5"/><circle cx="12" cy="12" r="2"/><path d="M7.1 15.4 10.3 13M13.7 10.9 16.9 8.2"/>',
+  // Improve — rising trend
+  '<path d="M3.25 20.75h17.5"/><path d="M5.5 16.25 11 10.75l3.5 3.5 5-5"/><path d="M15.5 8.75h4.5V13.25"/>',
+];
 ---
 
-<div class="process-grid">
+<div class="steps" data-steps>
   {processSteps.map((step, index) => (
-    <div>
-      <span class="number">0{index + 1}</span>
-      <h3>{tr(locale, step.en, step.ar)}</h3>
-      <p>{tr(locale, step.descriptionEn, step.descriptionAr)}</p>
+    <div class="step" style={`--index:${index}`}>
+      <div class="number-mask" aria-hidden="true">
+        <span class="step-number" data-n={`0${index + 1}`} />
+      </div>
+      <div class="divider" aria-hidden="true" />
+      <div class="icon-wrap">
+        <svg
+          class="step-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.35"
+          stroke-linecap="square"
+          aria-hidden="true"
+          set:html={icons[index]}
+        />
+        <div class="copy">
+          <h3>{tr(locale, step.en, step.ar)}</h3>
+          <p class="gradient">{tr(locale, step.descriptionEn, step.descriptionAr)}</p>
+        </div>
+      </div>
     </div>
   ))}
 </div>
+
+<script>
+  const steps = document.querySelector<HTMLElement>('[data-steps]');
+  if (steps && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    steps.dataset.enhanced = 'true';
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry?.isIntersecting) return;
+        steps.classList.add('is-revealed');
+        observer.disconnect();
+      },
+      { threshold: 0.2 },
+    ).observe(steps);
+  }
+</script>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-top: clamp(32px, 3.5vw, 56px);
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  /* The reference clips the numeral in a short mask so only its top shows. */
+  .number-mask {
+    width: 100%;
+    height: 7vw;
+    overflow-y: clip;
+  }
+
+  /* Digits are painted as generated content: decorative repetitions of the
+     step order, so they stay out of the accessibility tree and contrast checks. */
+  .step-number::before {
+    content: attr(data-n);
+  }
+
+  .step-number {
+    display: block;
+    margin-inline-start: -0.5rem;
+    color: #20252a;
+    font-family: var(--heading);
+    font-size: 10.5vw;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.3vw;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html[lang='ar'] .step-number {
+    letter-spacing: 0;
+  }
+
+  [data-enhanced] .step-number {
+    transform: translateY(35%);
+    transition: transform 1.1s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-delay: calc(var(--index) * 90ms);
+  }
+
+  [data-enhanced].is-revealed .step-number {
+    transform: translateY(0);
+  }
+
+  /* Reference draws a dashed hairline under the numeral, brightening near 30%.
+     Its multiply overlay only works over a video; here the dash colour carries it. */
+  .divider {
+    width: 100%;
+    height: 0.0625rem;
+    border-bottom: 1px dashed rgb(255 255 255 / 17%);
+  }
+
+  .icon-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(40px, 8.9vw, 128px);
+    width: 100%;
+    padding-top: 24px;
+  }
+
+  .step-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    color: var(--fg);
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    width: 100%;
+    padding-inline-end: 8%;
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .copy h3 {
+    font-size: inherit;
+    font-weight: 400;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+
+  .gradient {
+    /* 03 / CONNECTED THINKING ramp, with its burnt-orange end softened a
+       quarter toward the amber so five stacked columns read less loud. */
+    background-image: linear-gradient(90deg, var(--accent), #ce7631);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  html[lang='ar'] .copy {
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 991px) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .number-mask {
+      height: 15vw;
+    }
+
+    .step-number {
+      font-size: 22vw;
+    }
+
+    .icon-wrap {
+      padding-top: 20px;
+    }
+
+    .copy {
+      gap: 0;
+      padding-inline-end: 25%;
+      padding-bottom: 40px;
+      font-size: 6vw;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .number-mask {
+      height: 22vw;
+    }
+
+    .step-number {
+      margin-inline-start: -0.25rem;
+      font-size: 35vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step-number {
+      transition: none;
+    }
+  }
+</style>

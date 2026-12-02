@@ -9,6 +9,7 @@ import ServicesIntro from '../../../components/sites/webfolio-nuxtjs/ServicesInt
 import ServicesWhy from '../../../components/sites/webfolio-nuxtjs/ServicesWhy.astro';
 import ServicesBlog from '../../../components/sites/webfolio-nuxtjs/ServicesBlog.astro';
 import ServicesMarquee from '../../../components/sites/webfolio-nuxtjs/ServicesMarquee.astro';
+import PartnershipsSection from '../../../components/home/PartnershipsSection.astro';
 import '../../../styles/sites/webfolio-services.css';
 
 export const getStaticPaths: GetStaticPaths = () => LOCALES.map((locale) => ({ params: { locale } }));
@@ -35,6 +36,7 @@ const localArticles = articles
     <ServicesIntro locale={locale} />
     <ServicesWhy locale={locale} />
     {localArticles.length > 0 && <ServicesBlog locale={locale} articles={localArticles} />}
+    <PartnershipsSection locale={locale} />
     <ServicesMarquee locale={locale} />
   </div>
 </BaseLayout>

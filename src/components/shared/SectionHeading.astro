@@ -15,10 +15,7 @@ const { locale, eyebrow, titleEn, titleAr, descEn = '', descAr = '' } = Astro.pr
 ---
 
 <div class="section-head">
-  <p class="eyebrow">
-    <span></span>
-    {eyebrow}
-  </p>
+  <p class="eyebrow">{eyebrow}</p>
   <h2>{tr(locale, titleEn, titleAr)}</h2>
   {descEn && <p>{tr(locale, descEn, descAr)}</p>}
 </div>

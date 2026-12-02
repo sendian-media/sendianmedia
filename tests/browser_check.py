@@ -122,6 +122,42 @@ def run() -> None:
             check("Pointer drag scrolls the slider", slider.evaluate('(el) => Math.abs(el.scrollLeft)') > 100)
             check("Parallax shifts card artwork", page.locator('.work-media img').nth(1).evaluate('(img) => img.style.transform !== ""'))
 
+            # Approach steps (TitanGate-style manifesto grid)
+            page.evaluate('document.querySelector("[data-steps]").scrollIntoView({behavior: "instant", block: "center"})')
+            page.wait_for_timeout(1800)
+            steps = page.locator('[data-steps] .step')
+            check("Approach steps render every process stage", steps.count() == 5)
+            check(
+                "Stage numerals are cropped by a short mask",
+                page.locator('[data-steps] .number-mask').first.evaluate(
+                    '(el) => el.getBoundingClientRect().height < el.firstElementChild.getBoundingClientRect().height'
+                ),
+            )
+            check(
+                "Stage numerals slide up into view once revealed",
+                page.locator('[data-steps]').get_attribute('class').find('is-revealed') >= 0
+                and page.locator('[data-steps] .step-number').first.evaluate(
+                    '(el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 === 0'
+                ),
+            )
+            check(
+                "Stage copy pairs a solid title with a gradient description",
+                page.locator('[data-steps] .copy').first.evaluate(
+                    '''(el) => {
+                        const transparent = (v) => v === "transparent" || v === "rgba(0, 0, 0, 0)";
+                        const h3 = getComputedStyle(el.querySelector("h3"));
+                        const p = getComputedStyle(el.querySelector("p"));
+                        return !transparent(h3.webkitTextFillColor)
+                            && transparent(p.webkitTextFillColor)
+                            && p.backgroundImage.includes("gradient")
+                            && (p.backgroundClip === "text" || p.webkitBackgroundClip === "text");
+                    }'''
+                ),
+            )
+
+            page.evaluate('window.scrollTo({top: 0, behavior: "instant"})')
+            page.wait_for_timeout(400)
+
             # Compact header: shrinks and fades on scroll down, restores on scroll up
             page.evaluate('window.scrollTo({top: 0, behavior: "instant"})')
             page.wait_for_timeout(300)
@@ -299,6 +335,26 @@ def run() -> None:
                 f"{parallax_before} -> {parallax_after}",
             )
 
+            # Clients wall: fixtures only, and marked as such
+            page.evaluate('''() => {
+                const s = document.querySelector('.partners');
+                s && s.scrollIntoView({block: 'start', behavior: 'instant'});
+            }''')
+            page.wait_for_timeout(200)
+            check(
+                "Home clients wall shows nine placeholder wordmarks",
+                page.locator(".partners-mark").count() == 9
+                and page.locator(".partners-note .demo-tag").count() == 1
+                and page.locator(".partners-title").inner_text().strip().lower()
+                == "clients & partnerships",
+            )
+            page.goto(f"{BASE}/en/services/", wait_until="networkidle")
+            check(
+                "Clients wall also renders on the services page",
+                page.locator(".partners-mark").count() == 9
+                and page.locator(".partners-note .demo-tag").count() == 1,
+            )
+
             # 2. Responsive widths across EN & AR
             for width in (320, 375, 390, 768, 1024, 1440):
                 for locale in ("en", "ar"):
@@ -441,6 +497,18 @@ def run() -> None:
             page.goto(f"{BASE}/ar/", wait_until="networkidle")
             page.screenshot(path=str(OUT / "remediated-home-arabic.png"), full_page=True)
             check("Arabic HTML dir=rtl", page.locator("html").get_attribute("dir") == "rtl")
+            page.set_viewport_size({"width": 1440, "height": 1000})
+            page.evaluate('document.querySelector("[data-steps]").scrollIntoView({behavior: "instant", block: "center"})')
+            page.wait_for_timeout(400)
+            check(
+                "Arabic approach steps mirror the stage order",
+                page.locator('[data-steps]').evaluate(
+                    '''(el) => {
+                        const numbers = [...el.querySelectorAll(".step-number")].map(n => n.getBoundingClientRect().left);
+                        return numbers.length === 5 && numbers[0] > numbers[4];
+                    }'''
+                ),
+            )
 
             # 5. Service discovery & case study navigation
             page.set_viewport_size({"width": 1440, "height": 1000})
@@ -545,6 +613,13 @@ def run() -> None:
             )
             page.wait_for_selector('[data-hero-model][data-state="ready"]', timeout=20000)
             check("Reduced motion starts the emblem paused", page.locator('[data-hero-model]').get_attribute('data-motion') == 'paused')
+            check(
+                "Reduced motion leaves stage numerals in place without a reveal",
+                page.locator('[data-steps]').get_attribute('data-enhanced') is None
+                and page.locator('[data-steps] .step-number').first.evaluate(
+                    '(el) => getComputedStyle(el).transform === "none"'
+                ),
+            )
             draws = page.evaluate('window.modelDraws')
             page.wait_for_timeout(150)
             check("Reduced motion has no autonomous emblem draws", page.evaluate('window.modelDraws') == draws)

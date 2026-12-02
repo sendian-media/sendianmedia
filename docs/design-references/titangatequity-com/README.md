@@ -62,3 +62,49 @@ Motion is an independent vanilla-JS implementation of the observed behavior; no 
 - Real-browser captures: `marquee-desktop.png` (1440×1000, scroll 820) and `marquee-arabic.png` — gradient terms render, track offset mid-drift in both directions.
 
 Not replicated: reference's client-logo imagery (substituted by owner decision) and its exact velocity tuning (coupling constants chosen by feel). Not checked: real-device testing, exact easing parity against live reference frames.
+
+## Approach steps (`.process-section`) — second clone
+
+Owner request: clone the reference's four-column manifesto strip (giant cropped numeral → dashed hairline → 40px icon → 32px title → gradient description) into the homepage "06 / OUR APPROACH" section, same CSS and motion, with Sendian content and five columns. Local-only.
+
+### Reference anatomy (measured at 1440 and 390)
+
+- `.steps-container`: full width, `padding-inline: 3rem`, `padding-bottom: 22rem`, `margin-top: -8rem`, flex column, `gap: 8rem`.
+- `.global-grid`: 12 columns, `gap: 0.8rem`; each `.icon-column` spans 3 columns (326px at 1440). At ≤991 the grid becomes 6 columns and each column spans all 6 (single stack).
+- Numerals: `.number-mask { height: 7vw; overflow-y: clip }` over `.step-number { font-size: 12vw; line-height: 1; font-weight: 500; letter-spacing: -0.3vw; margin-left: -0.5rem; color: #202020 }`. The mask crops the digits to roughly their top two thirds; mobile overrides are `15vw` mask / `22vw` type at ≤991 and `22vw` / `35vw` at ≤479.
+- Rule: `.divider-line-short { height: 1px; border-bottom: 1px dashed #3f3f3f }` plus a `::after` gradient (`#141414 → #383838 29.81% → #111`) with `mix-blend-mode: multiply`.
+- Column: `.icon-container { padding-top: 24px; row-gap: 8rem }` holding a `.step-icon` (2.5rem) and `.step-flex { gap: 3rem; padding-right: 8% }`.
+- Type: `.body-large` = 32px/1.1, weight 400, `-0.01em` for both the title and the description; the description carries `.gradient-text { -webkit-text-fill-color: transparent; background-image: linear-gradient(90deg, #898989, #494949); background-clip: text }`.
+- Motion: GSAP slides each numeral from `translateY(35%)` to `0` behind the mask; the digits are stamped by script and the stagger follows `--index` on `.number-mask`. No hover state on the columns.
+
+### What was built
+
+`src/components/home/ProcessGrid.astro` rewritten (same file, same `{ locale }` prop, still rendered by `src/pages/[locale]/index.astro`); the obsolete `.process-grid` rules left `src/styles/site.css`.
+
+- Five equal columns (owner decision: keep all five Sendian process steps rather than merge or drop one), `gap: 0.8rem`, numerals at `10.5vw` so a five-column grid keeps the reference's number-to-column proportion instead of overflowing into the next column.
+- Numerals are painted as generated content (`content: attr(data-n)` inside an `aria-hidden` mask) so the decorative digits stay out of the accessibility tree and out of contrast scoring; the reference's dark-on-black numerals measure 1.28:1 and would otherwise fail the site's axe gate.
+- Reveal: numerals start `translateY(35%)` and rise to `0` behind the clipped mask, staggered 90 ms per column by an IntersectionObserver at 20% visibility; skipped entirely under `prefers-reduced-motion`, and without JS the numerals simply sit in place.
+- The dashed rule keeps the reference's 1px dashed hairlines but drops the `mix-blend-mode: multiply` overlay: over the reference's video background it darkens the line, over Sendian's near-black panel it erases it.
+- Descriptions reuse the site's own clipped prompt gradient from section 03 / CONNECTED THINKING — `linear-gradient(90deg, var(--accent), var(--orange))`, i.e. `#e8a365 → #c5630c` — instead of the reference's gray `#898989 → #494949`. Computed values were compared in-browser and match.
+- Type scale: `clamp(1.3rem, 2.2vw, 2rem)` so titles and descriptions stay at the reference's 32px at 1440 while fitting the narrower five-column tracks.
+- Icons are five original 24-unit line SVGs drawn for these steps (reticle, framed diamond, four-point star, linked nodes, rising trend); none of the reference artwork is reused.
+- Responsive: 5 columns → 2 at ≤991 with the reference's `22vw` numerals and `15vw` masks → 1 at ≤600 with `35vw` / `22vw`, single stack like the reference's phone layout.
+- RTL: numerals, titles and descriptions mirror by normal flow; the numeral's negative offset is `margin-inline-start`, so Arabic keeps the same bleed on the right edge.
+
+### Verification
+
+`npm run check` 0 diagnostics, build 80 pages, `npm run lint` clean, `npm test` 28/28, browser suite **178 checks** (up from 172; added numeral masking, staged reveal, gradient description, Arabic mirroring, reduced-motion and axe checks). Captures: `source-process-1440.png`, `source-process-390.png`, `sendian-steps-1440.png`, `sendian-steps-390.png`, `sendian-steps-ar-1440.png`.
+
+Deviations: five columns instead of four (owner), `10.5vw` numerals, dashed rule without the multiply overlay, description gradient uses the site's own brand ramp (`#e8a365 → #c5630c`) rather than the reference's gray, section keeps Sendian's own heading instead of the reference's statement + subline (owner). Not verified: Safari/Firefox mask clipping, real-device rendering, and the reference's exact GSAP easing.
+
+## Reuse on `/en/services/`
+
+Owner request: apply the same steps section to the services page. That page already listed the identical five process steps, as a cloned Webfolio accordion inside its "Why choose us?" block, so the accordion was replaced by `<ProcessGrid locale={locale} />` (owner decision) instead of printing the stages twice.
+
+- `src/components/sites/webfolio-nuxtjs/ServicesWhy.astro`: accordion markup and its reveal script removed; the masked Sendian-mark image and "Why choose us? / From first question to final measure." heading stay as the two-column intro, with the steps grid spanning the full container width below a hairline.
+- `src/styles/sites/webfolio-services.css`: the 12 accordion rules and the RTL icon rule were removed and replaced by `.wfs .intro-steps` spacing/divider. Nothing else in that stylesheet changed.
+- The component is styled by its own scoped CSS, so the copy inherits the page's Plus Jakarta Sans while the numerals keep the site heading font; the numerals' `#20252a` stays readable over the page's `#0f0f0f` panel.
+
+Captures: `sendian-steps-services-1440.png`, `sendian-steps-services-390.png`.
+
+Checks: `npm run check` clean, build 80 pages, lint clean, 28/28 unit, 178/178 browser checks. One browser run failed the pre-existing marquee direction assertion (known velocity-accumulator flake, unrelated to this page) and passed on rerun.

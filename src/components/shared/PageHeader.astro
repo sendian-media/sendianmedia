@@ -14,10 +14,7 @@ const { eyebrow, title, description } = Astro.props;
   {/* Content pages run copy to the bottom of the hero, so only the sky field is drawn. */}
   <AsciiBackdrop ground={false} />
   <div class="wrap page-hero-inner">
-    <p class="eyebrow">
-      <span></span>
-      {eyebrow}
-    </p>
+    <p class="eyebrow">{eyebrow}</p>
     <h1>{title}</h1>
     <p class="intro">{description}</p>
   </div>

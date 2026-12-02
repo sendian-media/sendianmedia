@@ -1,7 +1,7 @@
 ---
 import type { Locale } from '../../../schemas/content.ts';
-import { processSteps } from '../../../content/process.ts';
 import { tr } from '../../../lib/localization/index.ts';
+import ProcessGrid from '../../home/ProcessGrid.astro';
 
 export interface Props {
   locale: Locale;
@@ -35,36 +35,11 @@ const { locale } = Astro.props;
               {tr(locale, 'to final measure.', 'إلى القياس النهائي.')}
             </h3>
           </div>
-          <div class="accordion bord">
-            {processSteps.map((step, index) => (
-              <div class:list={['item', { active: index === 0 }]} data-wfs-row>
-                <details open={index === 0}>
-                  <summary class="title">
-                    <h6>{tr(locale, step.en, step.ar)}</h6>
-                    <span class="ico" aria-hidden="true" />
-                  </summary>
-                  <div class="accordion-info">
-                    <p>{tr(locale, step.descriptionEn, step.descriptionAr)}</p>
-                  </div>
-                </details>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </div>
+    <div class="intro-steps">
+      <ProcessGrid locale={locale} />
+    </div>
   </div>
 </section>
-
-<script>
-  import { revealOnScroll } from '../../../scripts/webfolio-reveal.ts';
-
-  // The reference reveals each row with animate.css' fadeInUp; same geometry, local reveal.
-  const why = document.querySelector<HTMLElement>('[data-wfs-why]');
-  const rows = why ? [...why.querySelectorAll<HTMLElement>('[data-wfs-row]')] : [];
-
-  if (why && rows.length > 0) {
-    rows.forEach((row) => row.classList.add('wow'));
-    revealOnScroll(rows, (row) => row.classList.add('is-in'));
-  }
-</script>
