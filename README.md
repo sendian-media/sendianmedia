@@ -1,4 +1,5 @@
-# Sendian Media — Website (Batch A Remediation Candidate)
+# Sendian Media — Website (Batch A Remediation Candidate) 
+# push - 2
 
 A bilingual, portfolio-first, dark editorial agency website built with **Astro + TypeScript** static generation, native CSS, and lightweight client-side enhancements. **Private preview only. Not production-ready.** No live service has been changed.
 
