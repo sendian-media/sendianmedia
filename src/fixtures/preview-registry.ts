@@ -231,6 +231,50 @@ const candidates: readonly CandidateSeed[] = [
     'الخدمات البحرية',
     ['corporate-communications', 'web-design-development'],
   ],
+  [
+    'el-abb-ifm',
+    'El Abb IFM',
+    'العب لإدارة المرافق',
+    'Integrated facility management',
+    'إدارة مرافق متكاملة',
+    'corporate',
+    'Facility management',
+    'إدارة المرافق',
+    ['web-design-development', 'corporate-communications'],
+  ],
+  [
+    'riviera',
+    'Riviera Qatar',
+    'ريفييرا قطر',
+    'Every gift begins with a feeling',
+    'كل هدية تبدأ بشعور',
+    'radiance',
+    'Flowers & gifts',
+    'الزهور والهدايا',
+    ['web-design-development', 'branding'],
+  ],
+  [
+    'sendian-ifm',
+    'Sendian IFM',
+    'سنديان لإدارة المرافق',
+    'Facility management, made visible',
+    'إدارة مرافق واضحة',
+    'corporate',
+    'Facility management',
+    'إدارة المرافق',
+    ['web-design-development', 'media-production'],
+  ],
+  [
+    'ym-group',
+    'YM Group',
+    'واي إم جروب',
+    'Building spaces with purpose',
+    'نبني مساحات بهدف',
+    'corporate',
+    'Construction',
+    'المقاولات',
+    ['web-design-development', 'branding'],
+  ],
 ];
 
 const conceptImages = [
@@ -248,21 +292,136 @@ const conceptImages = [
   'print',
 ];
 
-const fixtureAssets = conceptImages.map((imageId) =>
-  AssetRecordSchema.parse({
-    id: `concept-${imageId}`,
-    kind: 'generated-project-placeholder',
-    path: `/assets/${imageId}.svg`,
-    width: 1200,
-    height: 800,
-    alt: {
-      en: 'Illustrative project artwork',
-      ar: 'تصور بصري للمشروع',
+// Owner-supplied device mockups, one per project shot; the first is the card cover.
+const projectPhotos: Record<string, ReadonlyArray<{ file: string; altEn: string; altAr: string }>> = {
+  'a-to-z-marine': [
+    {
+      file: 'a-to-z-marine-1',
+      altEn: 'A to Z Marine website on a laptop at dusk',
+      altAr: 'موقع إيه تو زد للخدمات البحرية على حاسوب محمول',
     },
-    provenance: 'Programmatic SVG concept artwork generated for private preview only',
+  ],
+  'el-abb-holding': [
+    {
+      file: 'el-abb-holding-1',
+      altEn: 'El Abb Holding website on a monitor in a warm interior',
+      altAr: 'موقع العب القابضة على شاشة في مساحة دافئة',
+    },
+  ],
+  'el-abb-ifm': [
+    {
+      file: 'el-abb-ifm-1',
+      altEn: 'El Abb IFM website on a laptop in a Doha lobby',
+      altAr: 'موقع العب لإدارة المرافق على حاسوب في بهو بالدوحة',
+    },
+    {
+      file: 'el-abb-ifm-2',
+      altEn: 'El Abb IFM website on a laptop near a window',
+      altAr: 'موقع العب لإدارة المرافق على حاسوب قرب نافذة',
+    },
+  ],
+  riviera: [
+    {
+      file: 'riviera-1',
+      altEn: 'Riviera Qatar flower delivery website on a laptop',
+      altAr: 'موقع ريفييرا قطر لتوصيل الزهور على حاسوب محمول',
+    },
+  ],
+  'sendian-group': [
+    {
+      file: 'sendian-group-2',
+      altEn: 'Sendian Group website on a laptop on a stone plinth',
+      altAr: 'موقع مجموعة سنديان على حاسوب فوق قاعدة حجرية',
+    },
+  ],
+  'sendian-ifm': [
+    {
+      file: 'sendian-ifm-1',
+      altEn: 'Sendian IFM portfolio on a silver laptop',
+      altAr: 'ملف سنديان لإدارة المرافق على حاسوب فضي',
+    },
+    {
+      file: 'sendian-ifm-2',
+      altEn: 'Sendian IFM facility management website on a laptop',
+      altAr: 'موقع سنديان لإدارة المرافق على حاسوب محمول',
+    },
+  ],
+  siss: [
+    {
+      file: 'siss-1',
+      altEn: 'SISS security website on a premium monitor',
+      altAr: 'موقع سنديان للأنظمة الأمنية على شاشة كبيرة',
+    },
+    {
+      file: 'siss-2',
+      altEn: 'SISS security website on a studio monitor',
+      altAr: 'موقع سنديان للأنظمة الأمنية على شاشة استوديو',
+    },
+  ],
+  'ym-group': [
+    {
+      file: 'ym-group-1',
+      altEn: 'YM Group website on a monitor in an architectural studio',
+      altAr: 'موقع واي إم جيروب على شاشة في استوديو معماري',
+    },
+  ],
+};
+
+const photoIdsByProject: Record<string, string[]> = Object.fromEntries(
+  Object.entries(projectPhotos).map(([projectId, shots]) => [
+    projectId,
+    shots.map((shot) => `${projectId}-${shot.file}`),
+  ]),
+);
+
+const projectPhotoAssets = Object.entries(projectPhotos).flatMap(([projectId, shots]) =>
+  shots.map((shot) =>
+    AssetRecordSchema.parse({
+      id: `${projectId}-${shot.file}`,
+      kind: 'approved-original',
+      path: `/assets/projects/${shot.file}.jpg`,
+      width: 1600,
+      height: 900,
+      alt: { en: shot.altEn, ar: shot.altAr },
+      provenance: 'Owner-supplied project mockup, 2026-12-02',
+      approvedPublic: false,
+    }),
+  ),
+);
+
+const fixtureAssets = [
+  ...conceptImages.map((imageId) =>
+    AssetRecordSchema.parse({
+      id: `concept-${imageId}`,
+      kind: 'generated-project-placeholder',
+      path: `/assets/${imageId}.svg`,
+      width: 1200,
+      height: 800,
+      alt: {
+        en: 'Illustrative project artwork',
+        ar: 'تصور بصري للمشروع',
+      },
+      provenance: 'Programmatic SVG concept artwork generated for private preview only',
+      approvedPublic: false,
+    }),
+  ),
+
+  // Owner-supplied brand key visual for Sendian Group; cleared for this working copy only.
+  AssetRecordSchema.parse({
+    id: 'sendian-group-hero',
+    kind: 'approved-original',
+    path: '/assets/sendian-group.jpg',
+    width: 1536,
+    height: 1024,
+    alt: {
+      en: 'Sendian Group tower in Doha beneath the group wordmark',
+      ar: 'برج مجموعة سنديان في الدوحة تحت شعار المجموعة',
+    },
+    provenance: 'Owner-supplied brand key visual, 2026-12-02',
     approvedPublic: false,
   }),
-);
+  ...projectPhotoAssets,
+];
 
 const fixtureOutcomes = [
   BusinessOutcomeSchema.parse({
@@ -299,6 +458,18 @@ const fixtureClients = candidates.map(([id, en, ar, , , , industry, industryAr],
   }),
 );
 
+// The projects with real owner-supplied artwork lead the home carousel.
+const featuredIds = new Set([
+  'sendian-group',
+  'a-to-z-marine',
+  'el-abb-holding',
+  'el-abb-ifm',
+  'riviera',
+  'sendian-ifm',
+  'siss',
+  'ym-group',
+]);
+
 const fixtureProjects = candidates.map(([id, en, ar, te, ta, image, , , scope], index) =>
   ProjectRecordSchema.parse({
     id,
@@ -307,7 +478,7 @@ const fixtureProjects = candidates.map(([id, en, ar, te, ta, image, , , scope], 
     status: 'draft',
     scopeVerified: false,
     publishApproved: false,
-    featured: index < 4,
+    featured: featuredIds.has(id),
     serviceIds: [...scope],
     deliverables: scope.map((serviceId) => ({
       id: `${id}-${serviceId}`,
@@ -315,7 +486,10 @@ const fixtureProjects = candidates.map(([id, en, ar, te, ta, image, , , scope], 
       title: { en: `${en} — ${serviceId}`, ar: `${ar} — ${serviceId}` },
       verified: false,
     })),
-    assetIds: [`concept-${image}`],
+    assetIds: [
+      ...(id === 'sendian-group' ? ['sendian-group-hero'] : []),
+      ...(photoIdsByProject[id] ?? (id === 'sendian-group' ? [] : [`concept-${image}`])),
+    ],
     outcomeIds: index === 0 ? ['seed-touchpoints', 'seed-languages'] : [],
     evidenceIds: [],
     translations: {

@@ -1,7 +1,16 @@
 ---
+/**
+ * 1:1 clone of `section_about-clients` on https://brandloungeme.com/about.
+ *
+ * ⚠️ The nine logo files in `public/sites/brandloungeme-com/clients/` are brandlounge's own
+ * clients (Abdul Latif Jameel, G42, Salehiya, EIDEAL, evvoli and others). Displaying them
+ * states that those companies are Sendian's clients, which is false. The owner requested the
+ * exact reproduction for this private preview and accepted that risk: these files MUST be
+ * removed or replaced with permitted client marks before any deploy, and before this repo is
+ * made public. See docs/design-references/brandloungeme-com/README.md.
+ */
 import type { Locale } from '../../schemas/content.ts';
 import { tr } from '../../lib/localization/index.ts';
-import DemoBadge from '../shared/DemoBadge.astro';
 
 export interface Props {
   locale: Locale;
@@ -9,44 +18,44 @@ export interface Props {
 
 const { locale } = Astro.props;
 
-// Nine fixture clients, none of them verified engagements — the wall is marked as such below.
-const clients = [
-  'Sendian Group',
-  'Radiance Café & Catering',
-  'El Abb Technology',
-  'Colosseum',
-  'SISS',
-  'Verde Landscaping',
-  'Pasta Roma',
-  'A to Z Marine & Offshore',
-  'Creamland',
-];
-
-const clientsAr = [
-  'مجموعة سنديان',
-  'راديانس للمقاهي والضيافة',
-  'العب للتكنولوجيا',
-  'كولوسيوم',
-  'سنديان للأنظمة الأمنية',
-  'فيردي لتنسيق الحدائق',
-  'باستا روما',
-  'إيه تو زد للخدمات البحرية',
-  'كريملاند',
-];
+// 27 marks in the source's CMS; the wall shows nine at a time and cycles through the rest.
+const logos = Array.from(
+  { length: 27 },
+  (_, index) => `/sites/brandloungeme-com/clients/logo-${String(index + 1).padStart(2, '0')}.png`,
+);
 ---
 
-<section class="partners">
-  <div class="wrap partners-inner">
-    <h2 class="partners-title">{tr(locale, 'Clients & partnerships', 'العملاء والشراكات')}</h2>
+<section class="clients">
+  <div class="wrap clients-inner">
+    <h2 class="clients-title">{tr(locale, 'Clients & Partnerships', 'العملاء والشراكات')}</h2>
 
-    <div class="partners-body">
-      <ul class="partners-wall">
-        {(locale === 'ar' ? clientsAr : clients).map((name) => (
-          <li class="partners-mark">{name}</li>
-        ))}
-      </ul>
+    <div class="clients-grid">
+      <div class="clients-wall">
+        <div class="logo-wall">
+          <ul class="logo-wall__list" data-logo-wall data-logo-pool={JSON.stringify(logos)}>
+            {logos.slice(0, 9).map((src) => (
+              <li class="logo-wall__item">
+                <div class="logo-wall__logo">
+                  <div class="logo-wall__logo-before" />
+                  <div class="logo-wall__logo-target" data-logo-target>
+                    <img
+                      class="logo-wall__logo-img"
+                      src={src}
+                      alt=""
+                      width="330"
+                      height="162"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
 
-      <div class="partners-copy">
+      <div class="clients-copy">
         <p>
           {tr(
             locale,
@@ -63,115 +72,185 @@ const clientsAr = [
         </p>
       </div>
     </div>
-
-    <p class="partners-note">
-      <DemoBadge locale={locale} />
-      <span>
-        {tr(
-          locale,
-          'Client names are concept placeholders from the preview fixture, not verified engagements.',
-          'أسماء العملاء تجريبية من بيانات المعاينة، وليست تعاقدات موثقة.',
-        )}
-      </span>
-    </p>
   </div>
 </section>
 
+<script>
+  const wall = document.querySelector<HTMLElement>('[data-logo-wall]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (wall && !reduceMotion.matches) {
+    const pool: string[] = JSON.parse(wall.dataset.logoPool ?? '[]');
+    const cells = Array.from(wall.querySelectorAll<HTMLElement>('[data-logo-target]'));
+    // The source moves the mark 29.36px at 1512 wide.
+    const shift = () => `${Math.round(window.innerWidth * 0.0194)}px`;
+    let cursor = cells.length;
+    let timer = 0;
+    let visible = false;
+
+    const nextSrc = () => {
+      const value = pool[cursor % pool.length] ?? pool[0] ?? '';
+      cursor += 1;
+      return value;
+    };
+
+    /** Out upward, then back in from below with a different mark — the wall's cycle. */
+    const cycle = (cell: HTMLElement) => {
+      if (cell.dataset.busy) return;
+      cell.dataset.busy = '1';
+      cell.style.transition = 'transform 520ms cubic-bezier(0.4, 0, 0.2, 1), opacity 520ms linear';
+      cell.style.transform = `translateY(-${shift()})`;
+      cell.style.opacity = '0';
+
+      window.setTimeout(() => {
+        const img = cell.querySelector('img');
+        if (img) img.src = nextSrc();
+        cell.style.transition = 'none';
+        cell.style.transform = `translateY(${shift()})`;
+        requestAnimationFrame(() => {
+          cell.style.transition = 'transform 480ms cubic-bezier(0.4, 0, 0.2, 1), opacity 480ms linear';
+          cell.style.transform = 'translateY(0)';
+          cell.style.opacity = '1';
+          window.setTimeout(() => delete cell.dataset.busy, 500);
+        });
+      }, 520);
+    };
+
+    const start = () => {
+      if (timer) return;
+      timer = window.setInterval(() => {
+        if (!visible) return;
+        const cell = cells[Math.floor(Math.random() * cells.length)];
+        if (cell) cycle(cell);
+      }, 1600);
+    };
+
+    // Only run while the wall is on screen.
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = Boolean(entry?.isIntersecting);
+        if (visible) start();
+      },
+      { rootMargin: '120px' },
+    ).observe(wall);
+  }
+</script>
+
 <style>
-  .partners {
-    background: var(--ink);
-    padding-block: clamp(48px, 4.5vw, 68px) clamp(40px, 3.4vw, 52px);
-    border-top: 1px solid var(--line);
+  .clients {
+    padding-block: 4.5vw 3.4vw;
   }
 
-  .partners-inner {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(48px, 7vw, 110px);
+  @media (max-width: 991px) {
+    .clients {
+      padding-block: 64px 48px;
+    }
   }
 
-  .partners-title {
-    max-width: 100%;
+  /* Type follows the site's own heading scale; the section's centred composition stays. */
+  .clients-title {
+    margin: 0;
     color: var(--fg);
-    font-size: clamp(2.4rem, 5.6vw, 5.3rem);
-    font-weight: 300;
-    line-height: 1;
-    letter-spacing: -0.03em;
+    font-family: var(--heading);
+    font-size: clamp(2.25rem, 4.6vw, 5.2rem);
+    font-weight: 500;
+    line-height: 1.07;
+    letter-spacing: -0.045em;
     text-align: center;
   }
 
-  :global(html[lang='ar']) .partners-title {
-    letter-spacing: 0;
-    line-height: 1.25;
+  .clients-grid {
+    display: grid;
+    /* Source: wall 661px of a 1342 container (49.3%), copy from 880px (59.2%), 34% wide,
+       with the two columns centred against each other. */
+    grid-template-columns: 49.3% 34%;
+    column-gap: 9.9%;
+    justify-content: start;
+    align-items: center;
+    margin-top: 12vw;
   }
 
-  .partners-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-    gap: clamp(32px, 6vw, 96px);
-    align-items: start;
+  /* Wall ------------------------------------------------------------------ */
+
+  .logo-wall {
+    display: flex;
+    justify-content: center;
+    width: 100%;
   }
 
-  .partners-wall {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+  .logo-wall__list {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .partners-mark {
-    display: grid;
-    place-items: center;
-    min-height: 59px;
-    padding: 8px 12px;
-    color: rgb(241 238 232 / 72%);
-    font-family: var(--heading);
-    font-size: clamp(0.95rem, 1.15vw, 1.1rem);
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    text-align: center;
-    text-wrap: balance;
+  .logo-wall__item {
+    position: relative;
+    width: 33.33%;
   }
 
-  .partners-copy {
+  .logo-wall__logo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-wall__logo-before {
+    padding-top: 66.66%;
+  }
+
+  .logo-wall__logo-target {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 66.66%;
+    height: 40%;
+    will-change: transform, opacity;
+  }
+
+  .logo-wall__logo-img {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  /* Copy ------------------------------------------------------------------ */
+
+  .clients-copy {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    max-width: 34rem;
+    gap: 1.3rem;
+    max-width: 100%;
     color: var(--fg);
-    font-size: 1.0625rem;
-    font-weight: 300;
-    line-height: 1.3;
+    font-family: var(--body);
+    font-size: clamp(0.98rem, 1.125vw, 1.35rem);
+    font-weight: 400;
+    line-height: 1.6;
   }
 
-  :global(html[lang='ar']) .partners-copy {
+  :global(html[lang='ar']) .clients-copy {
     line-height: 1.75;
   }
 
-  .partners-note {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    max-width: none;
-    color: var(--muted);
-    font-size: 0.75rem;
-    line-height: 1.4;
-  }
-
   @media (max-width: 991px) {
-    .partners-body {
+    .clients-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: clamp(32px, 6vw, 48px);
+      gap: 48px;
+      margin-top: 64px;
     }
   }
 
-  @media (max-width: 560px) {
-    .partners-wall {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (prefers-reduced-motion: reduce) {
+    .logo-wall__logo-target {
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
     }
   }
 </style>

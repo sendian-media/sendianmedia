@@ -113,7 +113,9 @@ const filters = [...disciplineCounts.entries()]
                       loading="lazy"
                       decoding="async"
                     />
-                    {project.isDemo && <DemoBadge locale={locale} />}
+                    {project.isDemo && project.primaryAsset.kind !== 'approved-original' && (
+                      <DemoBadge locale={locale} />
+                    )}
                   </div>
                   <div class="ref-cont">
                     <div>

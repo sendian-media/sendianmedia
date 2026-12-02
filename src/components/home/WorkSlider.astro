@@ -60,7 +60,9 @@ const copies = ['b', 'a'] as const;
                         decoding="async"
                         data-parallax
                       />
-                      {project.isDemo && <DemoBadge locale={locale} />}
+                      {project.isDemo && project.primaryAsset.kind !== 'approved-original' && (
+                        <DemoBadge locale={locale} />
+                      )}
                     </div>
                     <div class="work-copy">
                       <h3>{tagline}</h3>
@@ -162,11 +164,30 @@ const copies = ['b', 'a'] as const;
       if (position < period * 0.5) setNorm(position + period);
       else if (position > period * 1.5) setNorm(position - period);
     };
+    // CSS scroll snapping re-snaps after every wheel tick, so a trackpad swipe
+    // never leaves the card it started on. Settle onto the nearest card once
+    // the gesture stops instead.
+    let snapTimer = 0;
+    function snapToNearest() {
+      if (reduced.matches) return;
+      const box = viewport!.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      let delta = Infinity;
+      for (const slide of slides) {
+        const rect = slide.getBoundingClientRect();
+        const distance = rect.left + rect.width / 2 - center;
+        if (Math.abs(distance) < Math.abs(delta)) delta = distance;
+      }
+      if (Math.abs(delta) > 1) viewport!.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
     viewport.addEventListener(
       'scroll',
       () => {
         wrap();
         queueParallax();
+        clearTimeout(snapTimer);
+        snapTimer = window.setTimeout(snapToNearest, 420);
       },
       { passive: true },
     );
@@ -292,7 +313,6 @@ const copies = ['b', 'a'] as const;
   .work-viewport {
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
     scrollbar-width: none;
     margin-inline: calc(var(--gutter) * -1);
     cursor: grab;
@@ -330,7 +350,6 @@ const copies = ['b', 'a'] as const;
   .work-slide {
     width: var(--slide-w);
     flex-shrink: 0;
-    scroll-snap-align: center;
   }
 
   .work-media {

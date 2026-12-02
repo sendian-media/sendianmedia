@@ -14,9 +14,9 @@ const { config } = resolveConfig({ APP_MODE: 'preview' });
 const { projects } = validateAndResolveRegistry(config, previewRegistry);
 const routes = buildRouteInventory(config, projects, fixtureArticles);
 
-test('19 unique preview candidates, 11 unique service records, and valid service references', () => {
-  assert.equal(projects.length, 19);
-  assert.equal(new Set(projects.map((p) => p.id)).size, 19);
+test('23 unique preview candidates, 11 unique service records, and valid service references', () => {
+  assert.equal(projects.length, 23);
+  assert.equal(new Set(projects.map((p) => p.id)).size, 23);
   assert.equal(services.length, 11);
   assert.equal(new Set(services.map((s) => s.id)).size, 11);
   for (const p of projects) {
@@ -26,9 +26,9 @@ test('19 unique preview candidates, 11 unique service records, and valid service
   }
 });
 
-test('78 unique localized routes and reciprocal translations in preview', () => {
-  assert.equal(routes.length, 78);
-  assert.equal(new Set(routes.map((r) => `${r.locale}/${r.path}`)).size, 78);
+test('86 unique localized routes and reciprocal translations in preview', () => {
+  assert.equal(routes.length, 86);
+  assert.equal(new Set(routes.map((r) => `${r.locale}/${r.path}`)).size, 86);
   for (const r of routes) {
     assert.ok(routes.some((other) => other.locale !== r.locale && other.path === r.path));
   }

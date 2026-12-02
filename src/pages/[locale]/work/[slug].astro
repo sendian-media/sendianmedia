@@ -57,14 +57,14 @@ const relatedProjects = projects.filter((x) => x.id !== project.id).slice(0, 2);
         width={project.primaryAsset.width}
         height={project.primaryAsset.height}
         alt={
-          project.isDemo
+          project.isDemo && project.primaryAsset.kind !== 'approved-original'
             ? tr(locale, 'Concept artwork, not completed client work', 'تصور بصري وليس عملاً منجزاً')
             : project.primaryAsset.alt[locale]
         }
         fetchpriority="high"
         decoding="async"
       />
-      {project.isDemo && <DemoBadge locale={locale} />}
+      {project.isDemo && project.primaryAsset.kind !== 'approved-original' && <DemoBadge locale={locale} />}
     </div>
 
     <div class="details-grid">
@@ -109,31 +109,44 @@ const relatedProjects = projects.filter((x) => x.id !== project.id).slice(0, 2);
     </div>
 
     <div class="gallery">
-      {project.isDemo
-        ? project.serviceIds.map((serviceId) => {
-            const service = services.find((s) => s.id === serviceId);
-            const imgId = service?.imageId ?? 'corporate';
-            return (
+      {project.galleryAssets.length > 1
+        ? project.galleryAssets
+            .slice(1)
+            .map((asset) => (
               <img
-                src={`/assets/${imgId}.svg`}
-                width="1200"
-                height="800"
-                alt={tr(locale, 'Illustrative design study', 'تصميم توضيحي')}
+                src={asset.path}
+                width={asset.width}
+                height={asset.height}
+                alt={asset.alt[locale]}
                 loading="lazy"
                 decoding="async"
               />
-            );
-          })
-        : project.galleryAssets.map((asset) => (
-            <img
-              src={asset.path}
-              width={asset.width}
-              height={asset.height}
-              alt={asset.alt[locale]}
-              loading="lazy"
-              decoding="async"
-            />
-          ))}
+            ))
+        : project.isDemo
+          ? project.serviceIds.map((serviceId) => {
+              const service = services.find((s) => s.id === serviceId);
+              const imgId = service?.imageId ?? 'corporate';
+              return (
+                <img
+                  src={`/assets/${imgId}.svg`}
+                  width="1200"
+                  height="800"
+                  alt={tr(locale, 'Illustrative design study', 'تصميم توضيحي')}
+                  loading="lazy"
+                  decoding="async"
+                />
+              );
+            })
+          : project.galleryAssets.map((asset) => (
+              <img
+                src={asset.path}
+                width={asset.width}
+                height={asset.height}
+                alt={asset.alt[locale]}
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
     </div>
 
     <div class="editorial">

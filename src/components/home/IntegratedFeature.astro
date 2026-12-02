@@ -7,7 +7,6 @@
  */
 import type { Locale, ResolvedProject } from '../../schemas/content.ts';
 import { tr } from '../../lib/localization/index.ts';
-import DemoBadge from '../shared/DemoBadge.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 
 export interface Props {
@@ -55,7 +54,6 @@ const assetAlt = locale === 'ar' ? project.primaryAsset.alt.ar : project.primary
         loading="lazy"
         decoding="async"
       />
-      {project.isDemo && <DemoBadge locale={locale} />}
     </figure>
     <div class="difference-copy">
       <p class="difference-lead">{tagline}</p>
@@ -135,12 +133,6 @@ const assetAlt = locale === 'ar' ? project.primaryAsset.alt.ar : project.primary
   [data-enhanced] .difference-image.is-in {
     opacity: 1;
     translate: 0 0;
-  }
-
-  .difference-image :global(.demo-tag) {
-    position: absolute;
-    top: 20px;
-    inset-inline-start: 20px;
   }
 
   .difference-copy {

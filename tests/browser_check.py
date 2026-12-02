@@ -337,22 +337,40 @@ def run() -> None:
 
             # Clients wall: fixtures only, and marked as such
             page.evaluate('''() => {
-                const s = document.querySelector('.partners');
+                const s = document.querySelector('.clients');
                 s && s.scrollIntoView({block: 'start', behavior: 'instant'});
             }''')
             page.wait_for_timeout(200)
             check(
-                "Home clients wall shows nine placeholder wordmarks",
-                page.locator(".partners-mark").count() == 9
-                and page.locator(".partners-note .demo-tag").count() == 1
-                and page.locator(".partners-title").inner_text().strip().lower()
+                "Home clients wall shows nine logo marks",
+                page.locator(".logo-wall__item").count() == 9
+                and page.locator(".logo-wall img").count() == 9
+                and page.locator(".clients-title").inner_text().strip().lower()
                 == "clients & partnerships",
             )
+            check(
+                "Clients wall title uses the site heading treatment",
+                page.locator(".clients-title").evaluate(
+                    '''(el) => {
+                        const s = getComputedStyle(el);
+                        const heading = getComputedStyle(document.documentElement)
+                            .getPropertyValue("--heading").split(",")[0].replace(/['"]/g, "").trim();
+                        return s.fontWeight === "500" && s.textAlign === "center"
+                            && s.fontFamily.includes(heading)
+                            && Math.abs(parseFloat(s.letterSpacing) + parseFloat(s.fontSize) * 0.045) < 1;
+                    }'''
+                ),
+            )
+            page.wait_for_function(
+                '''() => [...document.querySelectorAll('[data-logo-target]')]
+                    .some((el) => Number(getComputedStyle(el).opacity) < 0.99)''',
+                timeout=8000,
+            )
+            check("Clients wall cycles a logo mark", True)
             page.goto(f"{BASE}/en/services/", wait_until="networkidle")
             check(
                 "Clients wall also renders on the services page",
-                page.locator(".partners-mark").count() == 9
-                and page.locator(".partners-note .demo-tag").count() == 1,
+                page.locator(".logo-wall__item").count() == 9,
             )
 
             # 2. Responsive widths across EN & AR
